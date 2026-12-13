@@ -124,11 +124,25 @@ body.ip .card .bd .ar{font-size:clamp(26px,7.4vw,36px);line-height:2.15}
 .bar em{font-style:normal;text-align:right;opacity:.8;font-variant-numeric:tabular-nums}
 #zlist{width:100%;margin-top:12px;font-size:14px}
 #zlist div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #ffffff14}
+#fin{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;width:100%;margin:14px 0 16px;padding:26px 18px 20px;border-radius:22px;background:#ffffff0d;animation:pop .35s ease}
+#tas.fin #fin{display:flex}
+#tas.fin #zname,#tas.fin #seq,#tas.fin #tap,#tas.fin>.row{display:none}
+#fin .ck{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8b45c,#9c7726);display:grid;place-items:center;color:#1b1405;margin-bottom:6px;box-shadow:0 10px 26px #0006}
+#fin .ck svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#fin h2{margin:0;font-size:22px;line-height:1.25}
+#fin p{margin:0;font-size:14px;opacity:.8}
+#fin .streak{color:var(--gold);font-weight:600;font-size:14px}
+#fin .acts{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;margin-top:12px}
+#fin .acts button{min-height:46px;border-radius:12px;background:#ffffff14;font-size:15px}
+#fin .acts .pri{background:var(--gold);color:#1b1405;font-weight:600}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+.tick{color:var(--gold);font-weight:700;margin-left:6px}
 </style>
 <section id="tas">
  <div id="presets"></div>
  <div id="zname"><div class="ar"></div><div></div></div>
  <div id="seq"></div>
+ <div id="fin" role="status" aria-live="polite"></div>
  <button id="tap" aria-label="Count">
   <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="#ffffff1f" stroke-width="4"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#c9a14a" stroke-width="4" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
   <div class="in"><div><div id="n">0</div><div id="of"></div></div></div>
@@ -232,7 +246,7 @@ function navItem(id, en, ur, cls){
 }
 function zItem(z){
   const c = z.seq ? z.seq.length + ' steps' : z.t ? '×' + z.t : '';
-  return `<button data-z="${esc(z.id)}"><span class="t">${esc(z.en)}${z.ur ? `<small>${esc(z.ur)}</small>` : ''}</span><span class="c">${c}</span></button>`;
+  return `<button data-z="${esc(z.id)}"><span class="t">${esc(z.en)}${doneT(z.id).length ? '<span class="tick">✓</span>' : ''}${z.ur ? `<small>${esc(z.ur)}</small>` : ''}</span><span class="c">${c}</span></button>`;
 }
 function buildNav(){
   const t = view === 'tasbeeh';
@@ -454,7 +468,41 @@ let custom = LS.get('custom', []);
 let st = LS.get('tas', {z:'salah', n:0, step:0});
 let log = LS.get('log', {});   // { 'YYYY-MM-DD': { zikrName: count } }
 const allZ = () => PRE.concat(custom);
-const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+const dkey = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const today = () => dkey(new Date());
+
+/* ---------- completion ---------- */
+let done = LS.get('done', {});   // { 'YYYY-MM-DD': { zikrId: ['7:42 AM', ...] } }
+const ONCE = ['morning', 'evening'];   // once-a-day sets
+const doneT = id => (done[today()] || {})[id] || [];
+function streak(id){ let n = 0; const d = new Date(); while ((done[dkey(d)] || {})[id]){ n++; d.setDate(d.getDate() - 1); } return n; }
+function nextSug(id){
+  const h = new Date().getHours();
+  const c = h < 12 ? ['morning', 'salah'] : h >= 15 ? ['evening', 'salah'] : ['salah'];
+  const s = c.find(x => x !== id && !(ONCE.includes(x) && doneT(x).length));
+  return s && PRE.find(z => z.id === s);
+}
+function complete(){
+  if (st.fin) return;
+  const k = today(); done[k] = done[k] || {};
+  (done[k][st.z] = done[k][st.z] || []).push(new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
+  LS.set('done', done); st.fin = 'new'; save(); drawTas(); buildNav();
+}
+function drawFin(){
+  const z = allZ().find(z => z.id === st.z) || PRE[0];
+  const times = doneT(z.id), last = times[times.length - 1] || '';
+  const tot = z.seq ? z.seq.reduce((a, s) => a + s.t, 0) : z.t;
+  const again = st.fin === 'again', sk = streak(z.id), nx = again ? null : nextSug(z.id);
+  $('#fin').innerHTML = `<div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>${esc(z.en)} ${again ? 'already done today' : 'complete'}</h2>
+    <p>${again ? 'Completed' : 'Finished'} at ${esc(last)}${z.seq ? ` · ${z.seq.length} steps` : ''}${tot ? ` · ${tot} counts` : ''}${times.length > 1 ? ` · ${times.length}× today` : ''}</p>
+    ${sk > 1 ? `<div class="streak">${sk} days in a row</div>` : ''}
+    <div class="acts">
+      ${nx ? `<button class="pri" data-a="next" data-z="${esc(nx.id)}">Next: ${esc(nx.en)}</button>` : ''}
+      <button ${nx ? '' : 'class="pri"'} data-a="again">${again ? 'Do it again' : 'Start again'}</button>
+      <button data-a="menu">Choose another zikr</button>
+    </div>`;
+}
 function cur(){
   const z = allZ().find(z => z.id === st.z) || PRE[0];
   if (z.seq){ const s = z.seq[Math.min(st.step, z.seq.length - 1)]; return {z, ar:s.ar, sub:s.en, t:s.t, label:s.en.split(' · ')[0]}; }
@@ -467,6 +515,9 @@ function drawTas(){
   const other = curZ && !MAIN.includes(curZ.id);
   $('#presets').innerHTML = PRE.filter(z => MAIN.includes(z.id)).map(z => `<button data-z="${esc(z.id)}" aria-pressed="${z.id === st.z}">${esc(z.en)}</button>`).join('') +
     `<button data-more="1" aria-pressed="${!!other}">${other ? esc(curZ.en) + ' ▾' : 'More zikr ▾'}</button>`;
+  $('#presets').querySelectorAll('button[data-z]').forEach(b => { if (doneT(b.dataset.z).length) b.insertAdjacentHTML('beforeend', ' ✓'); });
+  $('#tas').classList.toggle('fin', !!st.fin);
+  if (st.fin) drawFin();
   const c = cur();
   $('#zname').firstElementChild.textContent = c.ar || c.label;
   $('#zname').firstElementChild.classList.toggle('long', (c.ar || '').length > 70);
@@ -504,19 +555,28 @@ function chime(){
 function save(){ LS.set('tas', st); LS.set('log', log); }
 function bump(by){
   const c = cur(), k = today();
+  /* lock: no counting once a set is finished, and no taps past a step's target
+     (covers the short pause before the next step or the completion card) */
+  if (st.fin) return;
+  if (by > 0 && c.t && st.n >= c.t) return;
   if (by < 0 && st.n === 0) return;
   log[k] = log[k] || {}; log[k][c.label] = Math.max(0, (log[k][c.label] || 0) + by);
   st.n += by;
   if (by > 0 && c.t && st.n === c.t){
     chime();
     if (c.z.seq && st.step < c.z.seq.length - 1){ setTimeout(() => { st.step++; st.n = 0; save(); drawTas(); }, 700); }
+    else setTimeout(complete, 700);
   }
   save(); drawTas();
 }
-$('#tap').onclick = () => bump(1);
+$('#tap').onclick = () => { if (!st.fin) bump(1); };
+$('#fin').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.a === 'next') selZ(b.dataset.z);
+  else if (b.dataset.a === 'again'){ st = {z:st.z, n:0, step:0}; save(); drawTas(); }
+  else openSide(true); };
 $('#undo').onclick = () => bump(-1);
-$('#reset').onclick = () => { st.n = 0; st.step = 0; save(); drawTas(); };
-function selZ(id){ st = {z:id, n:0, step:0}; save(); drawTas(); markNav(); }
+$('#reset').onclick = () => { st.n = 0; st.step = 0; st.fin = false; save(); drawTas(); };
+function selZ(id){ st = {z:id, n:0, step:0}; if (ONCE.includes(id) && doneT(id).length) st.fin = 'again'; save(); drawTas(); markNav(); }
 $('#presets').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) openSide(true); else selZ(b.dataset.z); };
 $('#addz').onclick = () => { $('#zn').value = ''; $('#zt').value = 100; $('#zg').value = 'mine'; $('#dlg').showModal(); };
 $('#zc').onclick = () => $('#dlg').close();
