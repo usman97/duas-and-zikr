@@ -109,7 +109,16 @@ body.ip .card .bd .ar{font-size:clamp(26px,7.4vw,36px);line-height:2.15}
 #presets button[aria-pressed=true]{background:var(--gold);color:#1b1405;font-weight:600}
 #zname{text-align:center;margin:10px 0 2px}
 #zname .ar{font-size:30px;line-height:1.7}
-#zname .ar.long{font-size:22px;line-height:2}
+#zname .ar.long{font-size:27px;line-height:2}
+#zname .ar.xl{font-size:25px;line-height:2.05}
+#tas.lg #tap{width:min(56vw,230px);margin:10px 0}
+#zsay{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:#3a3320;color:var(--gold);font-size:13px;font-weight:600;min-height:36px;margin:6px 0 2px}
+#zsay svg{width:14px;height:14px;fill:currentColor}
+#zsay[hidden]{display:none}
+#zsrc{font-size:12px;opacity:.6;line-height:1.4}
+#zsrc:empty{display:none}
+#tas>*{flex-shrink:0}
+#tas.fin #zsay,#tas.fin #zsrc{display:none}
 #zname div:last-child{font-size:14px;opacity:.8}
 #tap{position:relative;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;margin:14px 0;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #tap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
@@ -146,6 +155,8 @@ body.ip .card .bd .ar{font-size:clamp(26px,7.4vw,36px);line-height:2.15}
 <section id="tas">
  <div id="presets"></div>
  <div id="zname"><div class="ar"></div><div></div></div>
+ <button id="zsay" type="button"><svg viewBox="0 0 24 24"></svg><span>Listen</span></button>
+ <div id="zsrc"></div>
  <div id="seq"></div>
  <div id="fin" role="status" aria-live="polite"></div>
  <button id="tap" aria-label="Count">
@@ -401,7 +412,7 @@ stage.addEventListener('pointerup', e => {
    so they use the phone's Arabic voice. */
 const player = $('#player');
 const canSay = 'speechSynthesis' in window;
-let queue = [], playingId = null, tok = 0;
+let queue = [], playingId = null, tok = 0, zPlaying = null;
 function sayUI(on, msg){
   const c = curCard(); if (!c) return;
   /* only touch the card whose dua is (or was) playing */
@@ -417,7 +428,7 @@ function sayUI(on, msg){
 }
 /* Fully unload the audio so iPhone can't resume the previous dua */
 function stopAll(){
-  tok++; queue = []; playingId = null; clip = -1;
+  tok++; queue = []; playingId = null; clip = -1; zPlaying = null; if (typeof zUI === 'function') zUI(false);
   document.querySelectorAll('.w.rd').forEach(x => x.classList.remove('rd'));
   try { player.pause(); player.removeAttribute('src'); player.load(); } catch(e){}
   if (canSay && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
@@ -447,7 +458,7 @@ function follow(t, d){
   };
   requestAnimationFrame(step);
 }
-function finish(t){ if (t !== tok) return; stopAll(); sayUI(false); }
+function finish(t){ if (t !== tok) return; stopAll(); sayUI(false); zUI(false); }
 function nextTrack(t){
   if (t !== tok) return;
   const f = queue.shift();
@@ -522,10 +533,10 @@ $('#lang').onclick = e => { const b = e.target.closest('button'); if (b) setLang
 
 /* ---------- tasbeeh ---------- */
 const Q = {
-  kursi:{ar:ZK.kursi, en:'Ayat al-Kursi · Al-Baqarah 2:255', t:1},
-  ikhlas:{ar:ZK.ikhlas, en:'Al-Ikhlas · Surah 112', t:3},
-  falaq:{ar:ZK.falaq, en:'Al-Falaq · Surah 113', t:3},
-  nas:{ar:ZK.nas, en:'An-Nas · Surah 114', t:3},
+  kursi:{ar:ZK.kursi, en:'Ayat al-Kursi · Al-Baqarah 2:255', t:1, au:['002255']},
+  ikhlas:{ar:ZK.ikhlas, en:'Al-Ikhlas · Surah 112', t:3, au:['112001','112002','112003','112004']},
+  falaq:{ar:ZK.falaq, en:'Al-Falaq · Surah 113', t:3, au:['113001','113002','113003','113004','113005']},
+  nas:{ar:ZK.nas, en:'An-Nas · Surah 114', t:3, au:['114001','114002','114003','114004','114005','114006']},
   sayyid:{ar:ZK.sayyid, en:'Sayyid al-Istighfar · The best way to seek forgiveness', t:1},
   bism:{ar:ZK.bism, en:'Bismillahilladhi la yadurru · In the name of Allah, with whose name nothing on earth or in heaven can harm', t:3},
   radi:{ar:ZK.radi, en:'Raditu billahi rabba · Pleased with Allah as Lord, Islam as religion and Muhammad ﷺ as Prophet', t:3},
@@ -593,8 +604,8 @@ function drawFin(){
 }
 function cur(){
   const z = allZ().find(z => z.id === st.z) || PRE[0];
-  if (z.seq){ const s = z.seq[Math.min(st.step, z.seq.length - 1)]; return {z, ar:s.ar, sub:s.en, t:s.t, label:s.en.split(' · ')[0]}; }
-  return {z, ar:z.ar || '', sub:z.ar ? z.sub : '', t:z.t, label:z.en};
+  if (z.seq){ const s = z.seq[Math.min(st.step, z.seq.length - 1)]; return {z, ar:s.ar, sub:s.en, t:s.t, au:s.au, label:s.en.split(' · ')[0], key:z.id + ':' + st.step}; }
+  return {z, ar:z.ar || '', sub:z.ar ? z.sub : '', t:z.t, label:z.en, key:z.id};
 }
 function drawTas(){
   /* shortcuts: main categories only; everything else lives in the menu */
@@ -608,7 +619,14 @@ function drawTas(){
   if (st.fin) drawFin();
   const c = cur();
   $('#zname').firstElementChild.textContent = c.ar || c.label;
-  $('#zname').firstElementChild.classList.toggle('long', (c.ar || '').length > 70);
+  const L = (c.ar || '').length;
+  $('#zname').firstElementChild.classList.toggle('long', L > 70 && L <= 250);
+  $('#zname').firstElementChild.classList.toggle('xl', L > 250);
+  $('#tas').classList.toggle('lg', L > 70);
+  if (zPlaying && zPlaying !== c.key && !st.fin){ stopAll(); }
+  if (st.fin && zPlaying) stopAll();
+  $('#zsay').hidden = !c.ar || (!c.au && !canSay);
+  zUI(zPlaying === c.key, c);
   $('#zname').lastElementChild.textContent = c.ar ? c.sub : '';
   $('#seq').textContent = c.z.seq ? `Step ${st.step + 1} of ${c.z.seq.length}` : '';
   $('#n').textContent = st.n;
@@ -629,6 +647,34 @@ function drawStats(){
   $('#week').innerHTML = days.map(d => `<div class="bar"><span>${d.l}</span><span><i style="width:${d.v / mx * 100}%"></i></span><em>${d.v}</em></div>`).join('');
   $('#zlist').innerHTML = Object.entries(t).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('');
 }
+/* listen: Quranic zikr use the chosen reciter's recording, the rest use the phone's Arabic voice */
+function zUI(on, c){
+  const b = $('#zsay'); if (!b) return;
+  b.querySelector('span').textContent = on ? 'Stop' : 'Listen';
+  b.querySelector('svg').innerHTML = on ? STOP : PLAY;
+  c = c || (view === 'tasbeeh' ? cur() : null);
+  $('#zsrc').textContent = on && c ? (c.au ? rec.full : 'Phone voice · no recorded recitation for this zikr') : '';
+}
+/* Indo-Pak spelling → standard Arabic letters so the phone voice reads it correctly */
+function toAr(s){
+  return s.replace(/ﷺ/g, 'صلى الله عليه وسلم').replace(/[ۖ-ۭ]/g, '').replace(/—/g, '، ')
+    .replace(/ٰی(?=[\s،]|$)/g, 'ى').replace(/ی/g, 'ي').replace(/ک/g, 'ك')
+    .replace(/\s+/g, ' ').trim();
+}
+function reciteZ(){
+  const c = cur();
+  if (zPlaying === c.key){ stopAll(); return; }
+  stopAll(); sayUI(false);
+  zPlaying = c.key; const t = tok;
+  zUI(true, c);
+  if (c.au){ queue = c.au.slice(); nextTrack(t); return; }
+  const u = new SpeechSynthesisUtterance(toAr(c.ar));
+  u.lang = 'ar-SA'; u.rate = .8;
+  const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang)); if (v) u.voice = v;
+  u.onend = u.onerror = () => finish(t);
+  speechSynthesis.speak(u);
+}
+$('#zsay').onclick = reciteZ;
 let ac;
 function chime(){
   try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch(e){}
@@ -648,6 +694,7 @@ function bump(by){
   if (st.fin) return;
   if (by > 0 && c.t && st.n >= c.t) return;
   if (by < 0 && st.n === 0) return;
+<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
   log[k] = log[k] || {}; log[k][c.label] = Math.max(0, (log[k][c.label] || 0) + by);
   st.n += by;
   if (by > 0 && c.t && st.n === c.t){
@@ -694,6 +741,5 @@ if (!location.hash){ const v = LS.get('view', 'all'); history.replaceState(null,
 route();
 }
 </script>
-<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
