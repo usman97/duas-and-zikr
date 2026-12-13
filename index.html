@@ -188,7 +188,8 @@ body.open #side{transform:none}body.open #scrim{opacity:1;pointer-events:auto}
 #script div{display:flex;background:light-dark(#efe7d4,#1a3127);border-radius:12px;padding:3px}
 #script button{flex:1;padding:8px 6px;border-radius:9px;font-size:14px;min-height:40px}
 #script button[aria-pressed=true]{background:#0f3d2e;color:#f5efe0;font-weight:600}
-#script #recs{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:0}
+#script #recs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-top:0}
+#script #recs button{padding:8px 4px}
 #script .sub{margin-top:12px}
 dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,380px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#0009}
