@@ -1166,6 +1166,17 @@ if (!location.hash) history.replaceState(null, '', '#home');
 route();
 }
 </script>
-<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+<script>
+/* Offline support + automatic updates. Your data (favourites, counts, lists) is in localStorage, which updates never touch. */
+if ('serviceWorker' in navigator && window.isSecureContext){
+  const had = !!navigator.serviceWorker.controller; let done = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !done){ done = true; location.reload(); } });
+  navigator.serviceWorker.register('sw.js').then(r => {
+    const check = () => r.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    setInterval(check, 30 * 60 * 1000);
+  }).catch(() => {});
+}
+</script>
 </body>
 </html>
