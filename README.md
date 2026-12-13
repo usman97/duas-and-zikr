@@ -1,14 +1,49 @@
 # Duas and Zikr
 
-A phone-friendly dua flashcard app with a tasbeeh counter. Duas from the Hidaya class booklet, plus Hajj, Umrah and travel duas.
+A phone-friendly dua flashcard app with a tasbeeh counter, built for daily use and for Hajj and Umrah.
 
-- Tap a card for the next dua, swipe right to go back, pick categories from the menu.
-- Arabic in Indo-Pak or Madani script, with English and Urdu translations.
-- **Listen** plays the recitation of Sheikh Saad al-Ghamdi for Quranic duas.
-- Tasbeeh counter with morning/evening zikr, after-salah 33·33·34, custom zikr and daily totals (saved on your phone).
-- Works offline once opened: on iPhone, open in Safari → Share → Add to Home Screen.
+**Live app:** https://usman97.github.io/duas-and-zikr/ (on iPhone: open in Safari → Share → Add to Home Screen; it works offline after the first visit)
 
-## Credits
-- Indo-Pak Quran text and font: QuranWBW (quranwbw.com), verified against the King Fahd Complex Nastaleeq mushaf.
-- Madani Quran text: Tanzil (tanzil.net), via the `quran-json` package.
-- Recitation: Sheikh Saad al-Ghamdi, ayah-by-ayah audio from EveryAyah (everyayah.com).
+## Features
+
+- **Dua flashcards.** Tap a card for the next dua, swipe right to go back, shuffle, and pick a category from the ☰ menu (All duas, Hajj & Umrah, Travelling, Masjid, and 19 Quranic categories).
+- **Arabic, English and Urdu.** Arabic in Indo-Pak (Pakistani) or Madani script; English, Urdu or both translations.
+- **Listen.** Quranic duas are recited by your choice of Sheikh Abdur-Rahman as-Sudais, Sheikh Mishary Alafasy or Sheikh Saud ash-Shuraym. Duas that are part of an ayah are trimmed to the dua words only. Each word is highlighted as it is recited. Hadith duas use the phone's built-in Arabic voice.
+- **Tap a word.** Tap any word of a Quranic dua to hear it and see its English meaning and transliteration.
+- **Tasbeeh counter.** Morning and evening zikr, after-salah 33·33·34, everyday zikr and custom zikr, with targets, a completion screen, daily ✓ marks, a streak and 7-day totals.
+- **Private and offline.** No account, no tracking, no server. Settings and counts are stored only on your phone (browser storage).
+
+## Content sources and credits
+
+This is a free, non-commercial project for personal study and worship. All Quranic text, recitations and word-by-word data belong to their respective owners and are credited below. **None of the third-party content is covered by any licence this repository may grant for its own code.**
+
+| Content | Source | Terms / notes |
+|---|---|---|
+| Madani (Uthmani) Quran text | [Tanzil Project](https://tanzil.net), via the [`quran-json`](https://github.com/risan/quran-json) package | Tanzil text may be copied and distributed verbatim but must not be changed, and must credit and link to tanzil.net. Duas are verbatim excerpts. `quran-json` is CC BY-SA 4.0 (© Risan Bagja Pradana). |
+| Indo-Pak Quran text and the Indo-Pak font (`indopak.woff2`) | [QuranWBW](https://quranwbw.com) ([marwan/indopak-quran-text](https://github.com/marwan/indopak-quran-text)) | Text verified by QuranWBW against the King Fahd Glorious Quran Printing Complex Nastaleeq mushaf. Used unmodified, with credit. |
+| Ayah recitations (`audio/`, `audio-alafasy/`, `audio-shuraym/`) | [Quran.com](https://quran.com) (Quran Foundation) / [EveryAyah](https://everyayah.com) | Recitations by Sheikh Abdur-Rahman as-Sudais, Sheikh Mishary Rashid Alafasy and Sheikh Saud ash-Shuraym. Rights belong to the reciters and their publishers. Clips are trimmed to the dua words; the recitation itself is not altered. Used for non-commercial study only. |
+| Word timings (for trimming and highlighting) | [Quran.com API](https://api-docs.quran.foundation) (Quran Foundation) | Used to locate word boundaries in the recitations above. |
+| Word-by-word audio (`wbw/`), meanings and transliteration | [Quran.com](https://quran.com) (Quran Foundation); meanings and transliteration via the [`@kmaslesa/holy-quran-word-by-word-full-data`](https://www.npmjs.com/package/@kmaslesa/holy-quran-word-by-word-full-data) package (ISC) | Word clips are combined into one file per dua for offline use; audio is not otherwise altered. Non-commercial use only. |
+| Quranic duas, their selection and Urdu translations | Hidaya class dua booklet | Shared for personal study. English translations were written for this app from the booklet's translations. |
+| Hajj, Umrah, travel and masjid duas | Sahih al-Bukhari, Sahih Muslim, Abu Dawud, Tirmidhi, al-Bayhaqi (references shown on each card) | Hadith texts are classical works in the public domain; translations written for this app. |
+| Fonts: Amiri, Figtree, Noto Nastaliq Urdu | [Google Fonts](https://fonts.google.com) | SIL Open Font License 1.1, loaded from Google Fonts. |
+
+### Use and takedown
+
+- This app must not be sold, and the third-party content above must not be reused commercially. If you fork it, keep these credits and check each source's terms yourself.
+- If you are a rights holder and want any content credited differently or removed, please [open an issue](https://github.com/usman97/duas-and-zikr/issues) and it will be addressed promptly.
+- Please report any error in the Quranic text, recitation or translations by opening an issue. Corrections to the Indo-Pak text should also be reported to QuranWBW.
+
+## Project structure
+
+```
+index.html            the whole app (HTML, CSS, JS and dua data)
+sw.js                 offline support (caches the app and all audio)
+manifest.webmanifest  home-screen app settings
+indopak.woff2         Indo-Pak Quran font (QuranWBW)
+audio*/               trimmed dua recitations, one folder per reciter
+wbw/                  word-by-word audio, one file per dua
+icons/                home-screen icons
+```
+
+No build step: GitHub Pages serves the files as they are.
