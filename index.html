@@ -10,14 +10,16 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
+<script>try { const t = JSON.parse(localStorage.getItem('duas.theme') || '"dark"'); if (t !== 'auto') document.documentElement.dataset.theme = t; } catch(e){ document.documentElement.dataset.theme = 'dark'; }</script>
 <title>Duas and zikr</title>
 <meta name="claude:search" content="A phone-friendly dua and zikr app with a home screen, step-by-step Hajj, Umrah, Istikhara and Hajat guides, a Tawaf and Sa'i counter, and dua flashcards. Pick a category from the side menu and tap through Quranic and Sunnah duas one card at a time, each showing the Arabic in Indo-Pak script with English and Urdu translations and a button to hear the recitation. Includes Hajj and travel duas and a tasbeeh counter with morning and evening zikr, targets and daily totals. Deep green and gold, like a Quizlet deck for duas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:IndoPak;src:url(indopak.woff2) format('woff2');font-display:swap}
-:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#0a1f18);--bar:light-dark(#0f3d2e,#0a1f18);--card:light-dark(#fbf7ee,#15291f);--ink:light-dark(#1d2a24,#eef0e8);--gold:#c9a14a;--line:light-dark(#e6dcc6,#2a4336);--on:#f5efe0}
-:root{--mute:light-dark(#6b746d,#9eaea3);--k:1;--gd:light-dark(#8a6a1f,#e2c272)}
+:root{color-scheme:light dark;--bg:light-dark(#f4efe2,#0a1f18);--bar:light-dark(#fbf8f0,#0a1f18);--card:light-dark(#ffffff,#15291f);--ink:light-dark(#1d2a24,#eef0e8);--gold:#c9a14a;--line:light-dark(#e6dcc6,#2a4336);--on:light-dark(#1d2a24,#f5efe0)}
+#tap .in,#tbig{color:#f5efe0}#tbig.full{color:#1b1405}
+:root{--mute:light-dark(#6b746d,#9eaea3);--k:1;--gd:light-dark(#8a6a1f,#e2c272);--gt:light-dark(#8a6a1f,#c9a14a);--w0d:light-dark(#0f3d2e0d,#ffffff0d);--w10:light-dark(#0f3d2e10,#ffffff10);--w12:light-dark(#0f3d2e12,#ffffff12);--w14:light-dark(#0f3d2e14,#ffffff14);--w1a:light-dark(#0f3d2e1a,#ffffff1a);--w1c:light-dark(#0f3d2e1c,#ffffff1c);--w1f:light-dark(#0f3d2e1f,#ffffff1f);--w22:light-dark(#0f3d2e22,#ffffff22);--w24:light-dark(#0f3d2e24,#ffffff24);--w26:light-dark(#0f3d2e26,#ffffff26);--w33:light-dark(#0f3d2e33,#ffffff33);--w40:light-dark(#0f3d2e40,#ffffff40)}
 body.fs1{--k:1.15}body.fs2{--k:1.3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -39,14 +41,14 @@ header{display:flex;align-items:center;gap:6px;padding:8px 10px}
 body.iosgap header{padding-top:22px}
 body.iosgap #tabs{padding-bottom:0!important}
 header .ib{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;flex:none}
-header .ib:active{background:#ffffff26}
-#menuBtn,#backBtn{background:#ffffff14;border:1px solid #ffffff24}
-#backBtn[hidden],#menuBtn[hidden]{display:none}
+header .ib:active{background:var(--w26)}
+#menuBtn,#backBtn{background:var(--w14);border:1px solid var(--w24)}
+#backBtn[hidden],#menuBtn[hidden],#shufBtn[hidden],#themeBtn[hidden]{display:none}
 header svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round}
 #ttl{flex:1;text-align:center;line-height:1.15}
 #ttl b{display:block;font-size:19px;font-weight:600;line-height:1.25}
 #ttl small{display:block;font-size:13px;line-height:1.9;opacity:.75;margin-top:-2px}
-#lang{display:flex;background:#ffffff14;border-radius:12px;padding:3px;margin:0 auto 6px;width:max-content}
+#lang{display:flex;background:var(--w14);border-radius:12px;padding:3px;margin:0 auto 6px;width:max-content}
 #lang button{padding:6px 14px;border-radius:9px;font-size:14px;min-height:34px}
 #lang button[aria-pressed=true]{background:var(--gold);color:#1b1405;font-weight:600}
 </style>
@@ -56,11 +58,12 @@ header svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:2.4
  <button class="ib" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
  <div id="ttl"><b id="ttlEn">All duas</b><small id="ttlUr" class="ur"></small></div>
  <button class="ib" id="shufBtn" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+ <button class="ib" id="themeBtn" aria-label="Switch to light mode" hidden><svg viewBox="0 0 24 24"></svg></button>
 </header>
 
 <style>
 #deck{flex:1;min-height:0;display:flex;flex-direction:column;overflow-x:clip;padding:4px 16px 12px;max-width:640px;width:100%;margin:0 auto}
-#prog{height:4px;background:#ffffff22;border-radius:4px;overflow:hidden;margin-bottom:12px}
+#prog{height:4px;background:var(--w22);border-radius:4px;overflow:hidden;margin-bottom:12px}
 #prog i{display:block;height:100%;background:var(--gold);transition:width .25s}
 #stage{flex:1;position:relative;touch-action:pan-y}
 .card{position:absolute;inset:0;background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 18px 40px #0005;display:flex;flex-direction:column;overflow:hidden;transition:transform .28s ease,opacity .28s ease}
@@ -88,22 +91,28 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 .card .fav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
 .card .fav[aria-pressed=true] svg{fill:var(--gold);stroke:var(--gold)}
 .card .rep{min-width:44px;min-height:36px;border-radius:20px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute);flex:none}
-.card .reveal{align-self:center;padding:10px 18px;border-radius:20px;border:1.5px dashed var(--gold);color:var(--gd);font-weight:600;min-height:44px}
+.card .reveal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:24px;border:1.5px dashed var(--gold);background:var(--card);color:var(--gd);font-weight:600;font-size:calc(16px*var(--k));min-height:48px;white-space:nowrap}
+.card .reveal svg,#memBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card .bd.masked>:not(.reveal):not(.playing){filter:blur(14px);opacity:.35;pointer-events:none;user-select:none;-webkit-user-select:none}
+.lrow{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 6px}
+.lrow #lang{margin:0}
+#memBtn{width:46px;height:40px;border-radius:12px;background:var(--w14);display:grid;place-items:center;flex:none}
+#memBtn[aria-pressed=true]{background:var(--gold);color:#1b1405}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:calc(16px*var(--k));opacity:.8;line-height:1.6}
 .card .bd>:last-child{margin-bottom:auto}
 .card.out-l{transform:translateX(-110%) rotate(-4deg);opacity:0}
 .card.out-r{transform:translateX(110%) rotate(4deg);opacity:0}
 #nav{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:14px}
-#nav button.r{width:52px;height:52px;border-radius:50%;border:1.5px solid #ffffff40;display:grid;place-items:center}
+#nav button.r{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--w40);display:grid;place-items:center}
 #nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
 #count{font-weight:600;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
 #hint{text-align:center;font-size:13px;opacity:.6;margin-top:6px}
 @media (max-height:800px){#hint{display:none}#nav{padding-top:8px}#nav button.r{width:44px;height:44px}#lang{margin-bottom:4px}#prog{margin-bottom:8px}}
 </style>
 <main id="deck">
- <div id="lang" role="group" aria-label="Translation">
-  <button data-l="en">English</button><button data-l="both">Both</button><button data-l="ur" class="ur" style="font-size:13px">اردو</button><button data-l="hide" aria-label="Hide translation (memorize)">Hide</button>
- </div>
+ <div class="lrow"><div id="lang" role="group" aria-label="Translation">
+  <button data-l="en">English</button><button data-l="both">Both</button><button data-l="ur" class="ur" style="font-size:13px">اردو</button>
+ </div><button id="memBtn" aria-pressed="false" aria-label="Memorize mode: hide the dua"><svg viewBox="0 0 24 24"></svg></button></div>
  <div id="prog"><i></i></div>
  <div id="stage"></div>
  <div id="nav">
@@ -117,14 +126,14 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 <style>
 #tas{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;padding:4px 16px 16px;overflow-y:auto;max-width:640px;width:100%;margin:0 auto}
 #presets{flex:none;display:flex;gap:8px;overflow-x:auto;width:100%;padding:2px 2px 10px;scrollbar-width:none}
-#presets button{flex:none;padding:8px 14px;border-radius:20px;background:#ffffff14;font-size:14px;min-height:40px;white-space:nowrap}
+#presets button{flex:none;padding:8px 14px;border-radius:20px;background:var(--w14);font-size:14px;min-height:40px;white-space:nowrap}
 #presets button[aria-pressed=true]{background:var(--gold);color:#1b1405;font-weight:600}
 #zname{text-align:center;margin:10px 0 2px}
 #zname .ar{font-size:calc(30px*var(--k));line-height:1.7}
 #zname .ar.long{font-size:calc(27px*var(--k));line-height:2}
 #zname .ar.xl{font-size:calc(25px*var(--k));line-height:2.05}
 #tas.lg #tap{width:min(56vw,230px);margin:10px 0}
-#zsay{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:#3a3320;color:var(--gold);font-size:13px;font-weight:600;min-height:36px;margin:6px 0 2px}
+#zsay{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;background:light-dark(#f3e7c8,#3a3320);color:var(--gt);font-size:13px;font-weight:600;min-height:36px;margin:6px 0 2px}
 #zsay svg{width:14px;height:14px;fill:currentColor}
 #zsay[hidden]{display:none}
 #zsrc{font-size:12px;opacity:.6;line-height:1.4}
@@ -134,35 +143,35 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 #zname div:last-child{font-size:calc(14px*var(--k));opacity:.8}
 #tap{position:relative;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;margin:14px 0;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #tap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-#tap .in{width:82%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 #ffffff1c,0 12px 30px #0006;display:grid;place-items:center;transition:transform .08s}
+#tap .in{width:82%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 var(--w1c),0 12px 30px #0006;display:grid;place-items:center;transition:transform .08s}
 #tap:active .in{transform:scale(.96)}
 #n{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 #of{font-size:15px;opacity:.7;text-align:center}
 #tap.done .in{background:radial-gradient(circle at 35% 30%,#d8b45c,#9c7726);color:#1b1405}
 #seq{font-size:14px;opacity:.8;min-height:21px}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
-.row button{padding:10px 16px;border-radius:12px;background:#ffffff14;min-height:44px;font-size:15px}
-#stats{width:100%;background:#ffffff0d;border-radius:16px;padding:14px 16px}
+.row button{padding:10px 16px;border-radius:12px;background:var(--w14);min-height:44px;font-size:15px}
+#stats{width:100%;background:var(--w0d);border-radius:16px;padding:14px 16px}
 #stats h3{margin:0 0 8px;font-size:15px;font-weight:600;display:flex;justify-content:space-between}
-#stats h3 span{color:var(--gold)}
+#stats h3 span{color:var(--gt)}
 .bar{display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--gold);min-width:2px}
 .bar em{font-style:normal;text-align:right;opacity:.8;font-variant-numeric:tabular-nums}
 #zlist{width:100%;margin-top:12px;font-size:14px}
-#zlist div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #ffffff14}
-#fin{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;width:100%;margin:14px 0 16px;padding:26px 18px 20px;border-radius:22px;background:#ffffff0d;animation:pop .35s ease}
+#zlist div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid var(--w14)}
+#fin{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;width:100%;margin:14px 0 16px;padding:26px 18px 20px;border-radius:22px;background:var(--w0d);animation:pop .35s ease}
 #tas.fin #fin{display:flex}
 #tas.fin #zname,#tas.fin #seq,#tas.fin #tap,#tas.fin>.row{display:none}
 #fin .ck{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8b45c,#9c7726);display:grid;place-items:center;color:#1b1405;margin-bottom:6px;box-shadow:0 10px 26px #0006}
 #fin .ck svg{width:42px;height:42px;stroke:currentColor;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 #fin h2{margin:0;font-size:22px;line-height:1.25}
 #fin p{margin:0;font-size:14px;opacity:.8}
-#fin .streak{color:var(--gold);font-weight:600;font-size:14px}
+#fin .streak{color:var(--gt);font-weight:600;font-size:14px}
 #fin .acts{display:flex;flex-direction:column;gap:8px;width:100%;max-width:300px;margin-top:12px}
-#fin .acts button{min-height:46px;border-radius:12px;background:#ffffff14;font-size:15px}
+#fin .acts button{min-height:46px;border-radius:12px;background:var(--w14);font-size:15px}
 #fin .acts .pri{background:var(--gold);color:#1b1405;font-weight:600}
 @keyframes pop{from{transform:scale(.92);opacity:0}}
-.tick{color:var(--gold);font-weight:700;margin-left:6px}
+.tick{color:var(--gt);font-weight:700;margin-left:6px}
 </style>
 <section id="tas">
  <div id="presets"></div>
@@ -172,7 +181,7 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
  <div id="seq"></div>
  <div id="fin" role="status" aria-live="polite"></div>
  <button id="tap" aria-label="Count">
-  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="#ffffff1f" stroke-width="4"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#c9a14a" stroke-width="4" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
+  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" style="stroke:var(--w1f)" stroke-width="4"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#c9a14a" stroke-width="4" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
   <div class="in"><div><div id="n">0</div><div id="of"></div></div></div>
  </button>
  <div class="row">
@@ -197,17 +206,17 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 .hbtn.sec{background:#0f3d2e;color:#f5efe0;text-align:left;display:flex;align-items:center;gap:10px}
 .hbtn.sec span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
-.tile{background:#ffffff12;border:1px solid #ffffff1c;border-radius:18px;padding:14px 12px;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
-.tile:active{background:#ffffff22}
-.tile svg{width:30px;height:30px;stroke:var(--gold);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
+.tile{background:var(--w12);border:1px solid var(--w1c);border-radius:18px;padding:14px 12px;min-height:118px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.tile:active{background:var(--w22)}
+.tile svg{width:30px;height:30px;stroke:var(--gt);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:4px}
 .tile b{font-size:calc(16px*var(--k));line-height:1.25}
 .tile .ur{font-size:calc(13px*var(--k));opacity:.75;line-height:1.9;align-self:stretch;text-align:left}
-.tile small{font-size:calc(12px*var(--k));color:var(--gold);line-height:1.3}
+.tile small{font-size:calc(12px*var(--k));color:var(--gt);line-height:1.3}
 /* settings */
-.sg{background:#ffffff0d;border-radius:18px;padding:14px 14px 16px;margin-bottom:12px}
+.sg{background:var(--w0d);border-radius:18px;padding:14px 14px 16px;margin-bottom:12px}
 .sg h3{font-size:calc(15px*var(--k));font-weight:600;margin-bottom:10px}
 .sg p{margin:8px 2px 0;font-size:calc(13px*var(--k));opacity:.75;line-height:1.5}
-.seg{display:flex;background:#ffffff14;border-radius:12px;padding:3px;gap:3px}
+.seg{display:flex;background:var(--w14);border-radius:12px;padding:3px;gap:3px}
 .seg button{flex:1;min-height:46px;border-radius:9px;font-size:calc(15px*var(--k));padding:4px 6px}
 .seg button[aria-pressed=true]{background:var(--gold);color:#1b1405;font-weight:600}
 .seg.fs button:nth-child(1){font-size:15px}.seg.fs button:nth-child(2){font-size:18px}.seg.fs button:nth-child(3){font-size:21px}
@@ -215,26 +224,26 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 .prev .ar{font-size:calc(28px*var(--k));line-height:2}
 .prev div:last-child{font-size:calc(16px*var(--k))}
 .sg .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.sg .btns button{min-height:50px;border-radius:12px;background:#ffffff14;font-size:calc(15px*var(--k));font-weight:600}
+.sg .btns button{min-height:50px;border-radius:12px;background:var(--w14);font-size:calc(15px*var(--k));font-weight:600}
 .sg .btns .pri{background:var(--gold);color:#1b1405}
 /* guides */
 .gintro{font-size:calc(15px*var(--k));line-height:1.6;opacity:.9;margin:4px 2px 14px}
-.tpick{background:#ffffff0d;border-radius:18px;padding:14px;margin-bottom:14px}
+.tpick{background:var(--w0d);border-radius:18px;padding:14px;margin-bottom:14px}
 .tpick .q{font-size:calc(16px*var(--k));font-weight:600;margin-bottom:10px}
 .tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tgrid button{min-height:64px;border-radius:14px;background:#ffffff14;padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.tgrid button{min-height:64px;border-radius:14px;background:var(--w14);padding:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
 .tgrid button b{font-size:calc(15px*var(--k))}
 .tgrid button small{font-size:calc(12px*var(--k));opacity:.75;line-height:1.8}
 .tgrid button[aria-pressed=true]{background:var(--gold);color:#1b1405}
 .tdesc{margin:10px 2px 0;font-size:calc(14px*var(--k));line-height:1.5}
 .tpick details{margin-top:10px;font-size:calc(14px*var(--k));line-height:1.5}
-.tpick summary{cursor:pointer;color:var(--gold);font-weight:600;min-height:36px;display:flex;align-items:center}
+.tpick summary{cursor:pointer;color:var(--gt);font-weight:600;min-height:36px;display:flex;align-items:center}
 .tpick details p{margin:6px 0}
 .gprog{display:flex;align-items:center;gap:10px;font-size:calc(14px*var(--k));margin:4px 2px 12px}
-.gprog .bar2{flex:1;height:8px;border-radius:4px;background:#ffffff1f;overflow:hidden}
+.gprog .bar2{flex:1;height:8px;border-radius:4px;background:var(--w1f);overflow:hidden}
 .gprog .bar2 i{display:block;height:100%;background:var(--gold)}
 .gprog button{font-size:calc(13px*var(--k));opacity:.8;min-height:36px;padding:0 6px;text-decoration:underline}
-.phase{font-size:calc(14px*var(--k));font-weight:700;color:var(--gold);margin:18px 2px 8px;display:flex;flex-direction:column;line-height:1.3}
+.phase{font-size:calc(14px*var(--k));font-weight:700;color:var(--gt);margin:18px 2px 8px;display:flex;flex-direction:column;line-height:1.3}
 .phase .ur{font-weight:400;font-size:calc(13px*var(--k));opacity:.8;line-height:1.9;text-align:left;direction:rtl;align-self:flex-start}
 .step{display:flex;gap:12px;background:var(--card);color:var(--ink);border-radius:18px;padding:14px 14px 14px 12px;margin-bottom:10px;box-shadow:0 6px 18px #0003}
 .step .ck{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-weight:700;font-size:16px;color:var(--gd)}
@@ -261,7 +270,7 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .tool{margin-top:10px;width:100%;min-height:48px;border-radius:12px;background:#0f3d2e;color:#f5efe0;font-weight:600;font-size:calc(15px*var(--k))}
 .gend{text-align:center;padding:16px 8px 8px;font-size:calc(15px*var(--k));opacity:.85}
 /* tawaf & sa'i */
-#tbig{width:100%;min-height:min(46vh,380px);border-radius:28px;background:radial-gradient(circle at 35% 25%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 #ffffff1c,0 14px 30px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:12px 0 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:16px}
+#tbig{width:100%;min-height:min(46vh,380px);border-radius:28px;background:radial-gradient(circle at 35% 25%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 var(--w1c),0 14px 30px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:12px 0 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:16px}
 #tbig:active{transform:scale(.985)}
 #tbig .tl{font-size:calc(17px*var(--k));opacity:.8}
 #tbig .tn{font-size:96px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
@@ -275,14 +284,14 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .dots i.on{background:var(--gold)}
 /* arafah */
 .alist{list-style:none;margin:8px 0 0;padding:0}
-.alist li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid #ffffff14;font-size:calc(16px*var(--k));line-height:1.4}
+.alist li{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--w14);font-size:calc(16px*var(--k));line-height:1.4}
 .alist li span{flex:1;overflow-wrap:anywhere}
 .alist li.c span{text-decoration:line-through;opacity:.55}
 .alist .ack{flex:none;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);display:grid;place-items:center;font-weight:700}
 .alist li.c .ack{background:var(--gold);color:#1b1405}
 .alist .del{flex:none;width:40px;height:40px;border-radius:50%;opacity:.6;font-size:18px}
 .aform{display:flex;gap:8px;margin-top:10px}
-.aform input{flex:1;font:calc(16px*var(--k)) Figtree,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff10;color:inherit;min-height:48px}
+.aform input{flex:1;font:calc(16px*var(--k)) Figtree,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--w33);background:var(--w10);color:inherit;min-height:48px}
 .aform button{min-height:48px;padding:0 16px;border-radius:12px;background:var(--gold);color:#1b1405;font-weight:600}
 </style>
 <section id="hm" class="page"></section>
@@ -290,9 +299,9 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 <section id="pg" class="page"></section>
 <input type="file" id="rfile" accept="application/json,.json" hidden>
 <style>
-#tabs{flex:none;position:sticky;bottom:0;z-index:2;background:var(--bar);display:flex;border-top:1px solid #ffffff1a;padding-bottom:max(env(safe-area-inset-bottom) - 10px,0px)}
+#tabs{flex:none;position:sticky;bottom:0;z-index:2;background:var(--bar);display:flex;border-top:1px solid var(--w1a);padding-bottom:max(env(safe-area-inset-bottom) - 10px,0px)}
 #tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 0;font-size:12px;font-weight:600;opacity:.65}
-#tabs button[aria-current=true]{opacity:1;color:var(--gold)}
+#tabs button[aria-current=true]{opacity:1;color:var(--gt)}
 #tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 <nav id="tabs" aria-label="Mode">
@@ -371,7 +380,8 @@ let lang = LS.get('lang', 'both');
 let script = LS.get('script', 'ip');
 let view = 'home';      // 'home' | 'all' | 'fav' | category id | 'tasbeeh' | 'settings' | 'guide-x' | 'tawaf' | 'arafah'
 const isDeck = (v = view) => v === 'all' || v === 'fav' || cats.some(c => c.id === v);
-let favs = LS.get('favs', []), reps = LS.get('reps', 1), fs = LS.get('fs', 0);
+let favs = LS.get('favs', []), reps = LS.get('reps', 1), fs = LS.get('fs', 0), mem = LS.get('mem', false), shown = null;
+if (lang === 'hide'){ lang = 'both'; LS.set('lang', 'both'); mem = true; LS.set('mem', true); }
 document.body.classList.toggle('fs1', fs === 1); document.body.classList.toggle('fs2', fs === 2);
 let list = [], idx = 0;
 
@@ -467,6 +477,7 @@ function route(){
   $('#menuBtn').style.visibility = (deck || t || pg) ? 'visible' : 'hidden';
   if (!deck && !t && !pg){ $('#menuBtn').hidden = false; }
   $('#shufBtn').style.visibility = deck ? 'visible' : 'hidden';
+  $('#shufBtn').hidden = true; $('#themeBtn').hidden = false;
   const c = cats.find(c => c.id === v), g = v.startsWith('guide-') ? GD[v.slice(6)] : null;
   const tt = c ? [c.en, c.ur] : g ? [g.en, g.ur] : TITLES[v];
   $('#ttlEn').textContent = tt[0]; $('#ttlUr').textContent = tt[1];
@@ -510,18 +521,18 @@ function arHTML(d, full){
 function cardHTML(d){
   const ck = view === 'all' || view === 'fav' ? Object.keys(d.cats)[0] : view;
   const title = d.cats[ck];
-  const en = lang !== 'ur' && lang !== 'hide' ? `<div class="en">${esc(d.en)}</div>` : '';
-  const ur = lang !== 'en' && lang !== 'hide' ? `<div class="ur">${esc(d.ur)}</div>` : '';
-  const rv = lang === 'hide' ? '<button class="reveal">Show meaning</button>' : '';
+  const en = lang !== 'ur' ? `<div class="en">${esc(d.en)}</div>` : '';
+  const ur = lang !== 'en' ? `<div class="ur">${esc(d.ur)}</div>` : '';
+  const rv = mem && shown !== d.id ? `<button class="reveal" aria-label="Show this dua"><svg viewBox="0 0 24 24">${EYE}</svg>Show dua</button>` : '';
   const lbl = d.au ? 'Listen' : 'Listen';
   return `<div class="hd"><span class="chip">${esc(catName(ck))}</span><h2>${esc(title)}</h2><button class="fav" aria-pressed="${favs.includes(d.id)}" aria-label="Favourite"><svg viewBox="0 0 24 24">${STAR}</svg></button></div>
-  <div class="bd"><div class="ar">${arHTML(d)}</div>${en}${ur}${rv}${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
+  <div class="bd${rv ? ' masked' : ''}"><div class="ar">${arHTML(d)}</div>${en}${ur}${rv}${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
   <div class="ft"><span>${esc(d.ref)}</span><button class="rep" aria-label="Times to repeat">${reps}×</button><button class="say" aria-label="Recite this dua"><svg viewBox="0 0 24 24">${PLAY}</svg><span>${lbl}</span></button></div>`;
 }
 const curCard = () => $('#stage').querySelector('.card:last-child');
 function refreshCard(){ stopAll(); const c = curCard(); if (c && list[idx]) c.innerHTML = cardHTML(list[idx]); }
 function render(dir){
-  stopAll(); clearWord();
+  stopAll(); clearWord(); shown = null;
   const stage = $('#stage');
   if (!list.length){
     stage.innerHTML = `<div class="empty">${view === 'fav' ? 'No favourites yet.<br>Tap the ☆ on any dua card to save it here.' : 'No duas here yet.'}</div>`;
@@ -677,7 +688,7 @@ stage.addEventListener('click', e => {
   if (f){ const id = +f.closest('.card').dataset.id; favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id); LS.set('favs', favs); f.setAttribute('aria-pressed', favs.includes(id)); buildNav(); }
   if (e.target.closest('.rep')) cycleReps();
   const rv = e.target.closest('.reveal');
-  if (rv){ const d = list[idx]; rv.outerHTML = `<div class="en">${esc(d.en)}</div><div class="ur">${esc(d.ur)}</div>`; }
+  if (rv){ shown = list[idx].id; rv.closest('.bd').classList.remove('masked'); rv.remove(); }
   const w = e.target.closest('.w'); if (w) playWord(w);
 });
 const REPS = [1, 3, 5, 10];
@@ -907,6 +918,36 @@ $('#zform').addEventListener('submit', e => {
   $('#dlg').close(); buildNav(); selZ(z.id);
 });
 
+/* ---------- memorize mode (eye button) ---------- */
+const EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+const EYEOFF = '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
+function setMem(on){
+  mem = on; LS.set('mem', on); shown = null;
+  const b = $('#memBtn'); b.setAttribute('aria-pressed', on); b.querySelector('svg').innerHTML = on ? EYEOFF : EYE;
+  b.setAttribute('aria-label', on ? 'Memorize mode on: show duas' : 'Memorize mode: hide the dua');
+  document.querySelectorAll('[data-mem]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.mem === '1') === on));
+  if (isDeck()) refreshCard();
+}
+$('#memBtn').onclick = () => setMem(!mem);
+setMem(mem);
+
+/* ---------- light / dark theme ---------- */
+const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
+let theme = LS.get('theme', 'dark');
+const isDark = () => theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+function setTheme(t){
+  theme = t; LS.set('theme', t);
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  const dk = isDark(), b = $('#themeBtn');
+  b.querySelector('svg').innerHTML = dk ? SUN : MOON; b.setAttribute('aria-label', dk ? 'Switch to light mode' : 'Switch to dark mode');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dk ? '#0a1f18' : '#f4efe2');
+  document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x.dataset.th === t));
+}
+$('#themeBtn').onclick = () => setTheme(isDark() ? 'light' : 'dark');
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') setTheme('auto'); }); } catch(e){}
+setTheme(theme);
+
 /* ---------- home ---------- */
 const IC = {
   book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
@@ -971,11 +1012,14 @@ function drawSet(){
   const seg = (attr, opts, curV, cls) => `<div class="seg ${cls || ''}" role="group">${opts.map(([v, l, x]) => `<button data-${attr}="${v}" aria-pressed="${String(v) === String(curV)}" ${x || ''}>${l}</button>`).join('')}</div>`;
   const lb = LS.get('lastBackup', null);
   $('#set').innerHTML = `
+    <div class="sg"><h3>Appearance</h3>${seg('th', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']], theme)}
+      <p>Auto follows your phone's light or dark setting. You can also tap the sun or moon at the top right of any screen.</p></div>
     <div class="sg"><h3>Text size</h3>${seg('fs', [[0, 'A'], [1, 'A'], [2, 'A']], fs, 'fs')}
       <div class="prev"><div class="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ</div><div>In the name of Allah, the Most Merciful</div></div>
       <p>Normal · Large · Extra large. Changes text everywhere in the app.</p></div>
-    <div class="sg"><h3>Translation</h3>${seg('l', [['en', 'English'], ['both', 'Both'], ['ur', 'اردو', 'class="ur"'], ['hide', 'Hide']], lang)}
-      <p>Hide is for memorizing: the card shows only the Arabic until you tap Show meaning.</p></div>
+    <div class="sg"><h3>Translation</h3>${seg('l', [['en', 'English'], ['both', 'Both'], ['ur', 'اردو', 'class="ur"']], lang)}</div>
+    <div class="sg"><h3>Memorize mode</h3>${seg('mem', [[0, 'Off'], [1, 'On']], mem ? 1 : 0)}
+      <p>Hides the Arabic and the translation on each dua card so you can recite it from memory. Tap Show dua to check yourself. The eye button above the cards does the same.</p></div>
     <div class="sg"><h3>Arabic style</h3>${seg('s', [['ip', 'Indo-Pak'], ['md', 'Madani']], script)}</div>
     <div class="sg"><h3>Reciter</h3><div id="recs" class="seg" role="group"></div><p>Used for Quranic duas and Quranic zikr.</p></div>
     <div class="sg"><h3>Listen repeats</h3>${seg('rep', REPS.map(r => [r, r + '×']), reps)}
@@ -988,8 +1032,10 @@ function drawSet(){
 $('#set').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
+  if (d.th){ setTheme(d.th); return; }
   if (d.fs !== undefined){ fs = +d.fs; LS.set('fs', fs); document.body.classList.toggle('fs1', fs === 1); document.body.classList.toggle('fs2', fs === 2); drawSet(); }
   else if (d.l) setLang(d.l);
+  else if (d.mem !== undefined) setMem(d.mem === '1');
   else if (d.s) setScript(d.s);
   else if (d.r) setRec(d.r);
   else if (d.rep) cycleReps(+d.rep);
