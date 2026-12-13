@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Duas">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f3d2e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Duas and zikr</title>
+<meta name="claude:search" content="A phone-friendly dua flashcard app. Pick a category from the side menu and tap through Quranic and Sunnah duas one card at a time, each showing the Arabic in Indo-Pak script with English and Urdu translations and a button to hear the recitation. Includes Hajj and travel duas and a tasbeeh counter with morning and evening zikr, targets and daily totals. Deep green and gold, like a Quizlet deck for duas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700&family=Noto+Nastaliq+Urdu:wght@400;500&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:IndoPak;src:url(indopak.woff2) format('woff2');font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#0f3d2e,#0a1f18);--bar:light-dark(#0f3d2e,#0a1f18);--card:light-dark(#fbf7ee,#15291f);--ink:light-dark(#1d2a24,#eef0e8);--gold:#c9a14a;--line:light-dark(#e6dcc6,#2a4336);--on:#f5efe0}
+:root{--mute:light-dark(#6b746d,#9eaea3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--on);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.ar{font-family:Amiri,'Geeza Pro',serif;direction:rtl}
+body.ip .ar{font-family:IndoPak,Amiri,serif}
+.ur{font-family:'Noto Nastaliq Urdu',serif;direction:rtl}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="ip">
+<style>
+#app{position:fixed;inset:0;display:flex;overflow:hidden;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px}
+header .ib{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+header .ib:active{background:#ffffff1a}
+header svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+#ttl{flex:1;text-align:center;line-height:1.15}
+#ttl b{display:block;font-size:18px;font-weight:600}
+#ttl small{font-size:13px;opacity:.75}
+#lang{display:flex;background:#ffffff14;border-radius:12px;padding:3px;margin:0 auto 6px;width:max-content}
+#lang button{padding:6px 14px;border-radius:9px;font-size:14px;min-height:34px}
+#lang button[aria-pressed=true]{background:var(--gold);color:#1b1405;font-weight:600}
+</style>
+<div id="app">
+<header>
+ <button class="ib" id="menuBtn" aria-label="Open menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+ <div id="ttl"><b id="ttlEn">All duas</b><small id="ttlUr" class="ur"></small></div>
+ <button class="ib" id="shufBtn" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+</header>
+
+<style>
+#deck{flex:1;min-height:0;display:flex;flex-direction:column;overflow-x:clip;padding:4px 16px 12px;max-width:640px;width:100%;margin:0 auto}
+#prog{height:4px;background:#ffffff22;border-radius:4px;overflow:hidden;margin-bottom:12px}
+#prog i{display:block;height:100%;background:var(--gold);transition:width .25s}
+#stage{flex:1;position:relative;touch-action:pan-y}
+.card{position:absolute;inset:0;background:var(--card);color:var(--ink);border-radius:22px;box-shadow:0 18px 40px #0005;display:flex;flex-direction:column;overflow:hidden;transition:transform .28s ease,opacity .28s ease}
+.card .hd{padding:18px 20px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.card .chip{font-size:12px;font-weight:600;color:#8a6a1f;background:light-dark(#f3e7c8,#3a3320);border-radius:20px;padding:3px 10px;width:max-content}
+.card h2{margin:0;font-size:21px;line-height:1.2;font-weight:700}
+.card .bd{flex:1;overflow-y:auto;padding:18px 20px 8px;display:flex;flex-direction:column;gap:16px;-webkit-overflow-scrolling:touch}
+.card .bd .ar{font-size:clamp(24px,6.6vw,32px);line-height:2;text-align:center;margin:auto 0 0}
+body.ip .card .bd .ar{font-size:clamp(26px,7.4vw,36px);line-height:2.15}
+.card .bd .ar .dim{opacity:.38}
+.card .bd .ar .hi{color:light-dark(#0f5a3e,#e2c272)}
+.card .playing{font-size:12px;color:var(--mute);text-align:center;margin-top:-8px}
+.card .en{font-size:16px;line-height:1.5}
+.card .bd .ur{font-size:17px;line-height:2.3;text-align:right}
+.card .note{font-size:13px;color:var(--mute);border-left:3px solid var(--gold);padding-left:10px}
+.card .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 20px 14px;font-size:13px;color:var(--mute)}
+.card .ft>span:first-child{flex:1;overflow-wrap:anywhere}
+.card .say{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;background:light-dark(#f3e7c8,#3a3320);color:#8a6a1f;font-size:13px;font-weight:600;min-height:36px;flex:none}
+.card .say svg{width:14px;height:14px;fill:currentColor}
+.card .bd>:last-child{margin-bottom:auto}
+.card.out-l{transform:translateX(-110%) rotate(-4deg);opacity:0}
+.card.out-r{transform:translateX(110%) rotate(4deg);opacity:0}
+#nav{display:flex;align-items:center;justify-content:center;gap:22px;padding-top:14px}
+#nav button.r{width:52px;height:52px;border-radius:50%;border:1.5px solid #ffffff40;display:grid;place-items:center}
+#nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+#count{font-weight:600;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
+#hint{text-align:center;font-size:13px;opacity:.6;margin-top:6px}
+@media (max-height:800px){#hint{display:none}#nav{padding-top:8px}#nav button.r{width:44px;height:44px}#lang{margin-bottom:4px}#prog{margin-bottom:8px}}
+</style>
+<main id="deck">
+ <div id="lang" role="group" aria-label="Translation">
+  <button data-l="en">English</button><button data-l="both">Both</button><button data-l="ur" class="ur" style="font-size:13px">اردو</button>
+ </div>
+ <div id="prog"><i></i></div>
+ <div id="stage"></div>
+ <div id="nav">
+  <button class="r" id="prev" aria-label="Previous dua"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <span id="count"></span>
+  <button class="r" id="next" aria-label="Next dua"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+ </div>
+ <div id="hint">Tap the card for the next dua · swipe right to go back</div>
+</main>
+
+<style>
+#tas{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;padding:4px 16px 16px;overflow-y:auto;max-width:640px;width:100%;margin:0 auto}
+#presets{flex:none;display:flex;gap:8px;overflow-x:auto;width:100%;padding:2px 2px 10px;scrollbar-width:none}
+#presets button{flex:none;padding:8px 14px;border-radius:20px;background:#ffffff14;font-size:14px;min-height:40px;white-space:nowrap}
+#presets button[aria-pressed=true]{background:var(--gold);color:#1b1405;font-weight:600}
+#zname{text-align:center;margin:10px 0 2px}
+#zname .ar{font-size:30px;line-height:1.7}
+#zname .ar.long{font-size:22px;line-height:2}
+#zname div:last-child{font-size:14px;opacity:.8}
+#tap{position:relative;width:min(72vw,300px);aspect-ratio:1;border-radius:50%;margin:14px 0;display:grid;place-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#tap svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#tap .in{width:82%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 #ffffff1c,0 12px 30px #0006;display:grid;place-items:center;transition:transform .08s}
+#tap:active .in{transform:scale(.96)}
+#n{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+#of{font-size:15px;opacity:.7;text-align:center}
+#tap.done .in{background:radial-gradient(circle at 35% 30%,#d8b45c,#9c7726);color:#1b1405}
+#seq{font-size:14px;opacity:.8;min-height:21px}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
+.row button{padding:10px 16px;border-radius:12px;background:#ffffff14;min-height:44px;font-size:15px}
+#stats{width:100%;background:#ffffff0d;border-radius:16px;padding:14px 16px}
+#stats h3{margin:0 0 8px;font-size:15px;font-weight:600;display:flex;justify-content:space-between}
+#stats h3 span{color:var(--gold)}
+.bar{display:grid;grid-template-columns:44px 1fr 48px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--gold);min-width:2px}
+.bar em{font-style:normal;text-align:right;opacity:.8;font-variant-numeric:tabular-nums}
+#zlist{width:100%;margin-top:12px;font-size:14px}
+#zlist div{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #ffffff14}
+</style>
+<section id="tas">
+ <div id="presets"></div>
+ <div id="zname"><div class="ar"></div><div></div></div>
+ <div id="seq"></div>
+ <button id="tap" aria-label="Count">
+  <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" stroke="#ffffff1f" stroke-width="4"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#c9a14a" stroke-width="4" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
+  <div class="in"><div><div id="n">0</div><div id="of"></div></div></div>
+ </button>
+ <div class="row">
+  <button id="undo">−1</button><button id="reset">Reset</button><button id="addz">+ Custom zikr</button>
+ </div>
+ <div id="stats"><h3>Today <span id="today">0</span></h3><div id="week"></div><div id="zlist"></div></div>
+</section>
+<style>
+#tabs{flex:none;position:sticky;bottom:0;z-index:2;background:var(--bar);display:flex;border-top:1px solid #ffffff1a}
+#tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;padding:6px 0;font-size:12px;font-weight:600;opacity:.65}
+#tabs button[aria-current=true]{opacity:1;color:var(--gold)}
+#tabs svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<nav id="tabs" aria-label="Mode">
+ <button data-m="duas"><svg viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19"/></svg><span>Duas</span></button>
+ <button data-m="tasbeeh"><svg viewBox="0 0 24 24"><circle cx="12" cy="10" r="6.5"/><circle cx="12" cy="10" r="1.5"/><path d="M12 16.5V21M10 21h4"/></svg><span>Tasbeeh</span></button>
+</nav>
+</div>
+
+<style>
+#scrim{position:fixed;inset:0;background:#0008;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+#side{position:fixed;inset:0 auto 0 0;width:min(86vw,340px);background:light-dark(#fbf7ee,#10231b);color:var(--ink);z-index:6;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+body.open #side{transform:none}body.open #scrim{opacity:1;pointer-events:auto}
+#side h1{font-size:22px;margin:18px 20px 4px}
+#side p{margin:0 20px 10px;font-size:13px;color:var(--mute)}
+#side nav{overflow-y:auto;flex:1;padding:0 10px 20px}
+#side nav button{display:flex;width:100%;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;text-align:left;min-height:48px}
+#side nav button[aria-current=true]{background:light-dark(#efe4c8,#22382d)}
+#side nav .t{flex:1;line-height:1.2}
+#side nav .t small{display:block;font-family:'Noto Nastaliq Urdu',serif;font-size:12px;color:var(--mute);line-height:1.9}
+#side nav .c{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+#side nav hr{border:0;border-top:1px solid var(--line);margin:8px 12px}
+#side nav .lbl{font-size:12px;font-weight:600;color:var(--mute);padding:8px 12px 2px}
+#side nav .hl{color:#8a6a1f;font-weight:600}
+#script{border-top:1px solid var(--line);padding:12px 20px 14px}
+#script span{display:block;font-size:12px;font-weight:600;color:var(--mute);margin-bottom:6px}
+#script div{display:flex;background:light-dark(#efe7d4,#1a3127);border-radius:12px;padding:3px}
+#script button{flex:1;padding:8px 6px;border-radius:9px;font-size:14px;min-height:40px}
+#script button[aria-pressed=true]{background:#0f3d2e;color:#f5efe0;font-weight:600}
+dialog{border:0;border-radius:18px;padding:20px;width:min(92vw,380px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h3{margin:0 0 12px}
+dialog label{display:block;font-size:14px;margin:10px 0 4px}
+dialog input,dialog select{width:100%;font:16px Figtree,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#0f2219);color:var(--ink)}
+dialog .row{justify-content:flex-end;margin:16px 0 0}
+dialog .row button{background:light-dark(#efe7d4,#22382d)}
+dialog .row .pri{background:#0f3d2e;color:#f5efe0}
+</style>
+<div id="scrim"></div>
+<aside id="side" aria-label="Categories">
+ <h1>Duas &amp; Zikr</h1>
+ <p id="sideSub">Hidaya class duas, Hajj and travel</p>
+ <nav id="navlist"></nav>
+ <div id="script"><span>Arabic script</span><div role="group" aria-label="Arabic script"><button data-s="ip">Indo-Pak</button><button data-s="md">Madani</button></div></div>
+</aside>
+<dialog id="dlg"><form id="zform" method="dialog">
+ <h3>Custom zikr</h3>
+ <label for="zn">Name or words</label><input id="zn" required placeholder="e.g. SubhanAllah wa bihamdihi">
+ <label for="zt">Target (0 for no target)</label><input id="zt" type="number" inputmode="numeric" min="0" value="100">
+ <label for="zg">Category</label><select id="zg"><option value="mine">Your zikr</option><option value="every">Everyday zikr</option><option value="morning">Morning &amp; evening</option><option value="salah">After salah</option></select>
+ <div class="row"><button type="button" id="zc">Cancel</button><button class="pri" type="submit">Add</button></div>
+</form></dialog>
+<audio id="player" preload="none"></audio>
+
+<script id="data" type="application/json">{"categories": [{"id": "guidance", "en": "Guidance", "ur": "ہدایت"}, {"id": "iman", "en": "Iman", "ur": "ایمان"}, {"id": "tawbah", "en": "Forgiveness & Tawbah", "ur": "توبہ و مغفرت"}, {"id": "ilm", "en": "Knowledge & Wisdom", "ur": "علم و حکمت"}, {"id": "parents", "en": "Parents", "ur": "والدین"}, {"id": "family", "en": "Spouse & Children", "ur": "اہل و اولاد"}, {"id": "rizq", "en": "Rizq & Khair", "ur": "رزق اور خیر"}, {"id": "illness", "en": "Illness & Hardship", "ur": "بیماری اور تکلیف"}, {"id": "distress", "en": "Grief & Distress", "ur": "غم اور پریشانی"}, {"id": "oppressors", "en": "Protection from Oppressors", "ur": "ظالموں سے حفاظت"}, {"id": "shaitan", "en": "Protection from Shaitan", "ur": "شیطان سے حفاظت"}, {"id": "akhirah", "en": "Dunya & Akhirah", "ur": "دنیا و آخرت"}, {"id": "jannah", "en": "Jannah", "ur": "جنت"}, {"id": "jahannam", "en": "Safety from Jahannam", "ur": "جہنم سے نجات"}, {"id": "ending", "en": "A Good Ending", "ur": "حسنِ خاتمہ"}, {"id": "ummah", "en": "The Ummah", "ur": "امتِ مسلمہ"}, {"id": "shukr", "en": "Gratitude", "ur": "شکر"}, {"id": "tawakkul", "en": "Tawakkul", "ur": "توکل"}, {"id": "acceptance", "en": "Acceptance", "ur": "قبولیت"}, {"id": "hajj", "en": "Hajj & Umrah", "ur": "حج و عمرہ"}, {"id": "travel", "en": "Travelling", "ur": "سفر"}, {"id": "masjid", "en": "Masjid", "ur": "مسجد"}], "duas": [{"id": 1, "cats": {"guidance": "The Straight Path"}, "ar": "ٱهۡدِنَا ٱلصِّرَٰطَ ٱلۡمُسۡتَقِيمَ ۝ صِرَٰطَ ٱلَّذِينَ أَنۡعَمۡتَ عَلَيۡهِمۡ غَيۡرِ ٱلۡمَغۡضُوبِ عَلَيۡهِمۡ وَلَا ٱلضَّآلِّينَ", "ip": "اِهْدِنَا الصِّرَاطَ الْمُسْتَقِیْمَ ۟ۙ صِرَاطَ الَّذِیْنَ اَنْعَمْتَ عَلَیْهِمْ ۙ۬— غَیْرِ الْمَغْضُوْبِ عَلَیْهِمْ وَلَا الضَّآلِّیْنَ ۟۠", "en": "O Allah! Guide us to the straight path, the path of those You have blessed, not of those who earned Your anger, nor of those who went astray.", "ur": "اے اللہ! ہمیں سیدھا راستہ دکھا، ان لوگوں کا راستہ جن پر تو نے انعام فرمایا، جو نہ غضب کیے گئے اور نہ گمراہ ہوئے۔", "ref": "Al-Fatihah 1:6–7", "au": ["001006", "001007"]}, {"id": 2, "cats": {"guidance": "Steadfastness after guidance"}, "ar": "رَبَّنَا لَا تُزِغۡ قُلُوبَنَا بَعۡدَ إِذۡ هَدَيۡتَنَا وَهَبۡ لَنَا مِن لَّدُنكَ رَحۡمَةًۚ إِنَّكَ أَنتَ ٱلۡوَهَّابُ", "ip": "رَبَّنَا لَا تُزِغْ قُلُوْبَنَا بَعْدَ اِذْ هَدَیْتَنَا وَهَبْ لَنَا مِنْ لَّدُنْكَ رَحْمَةً ۚ— اِنَّكَ اَنْتَ الْوَهَّابُ ۟", "en": "Our Lord! Do not let our hearts deviate after You have guided us, and grant us mercy from Yourself. Indeed, You are the Bestower.", "ur": "اے ہمارے رب! ہدایت دینے کے بعد ہمارے دلوں کو ٹیڑھا نہ ہونے دے اور ہمیں اپنے پاس سے رحمت عطا فرما، بے شک تو ہی بہت عطا فرمانے والا ہے۔", "ref": "Aal-Imran 3:8", "au": ["003008"]}, {"id": 3, "cats": {"guidance": "Mercy & right direction"}, "ar": "رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحۡمَةٗ وَهَيِّئۡ لَنَا مِنۡ أَمۡرِنَا رَشَدٗا", "ip": "رَبَّنَاۤ اٰتِنَا مِنْ لَّدُنْكَ رَحْمَةً وَّهَیِّئْ لَنَا مِنْ اَمْرِنَا رَشَدًا ۟", "en": "Our Lord! Grant us mercy from Yourself and provide for us right guidance in our affair.", "ur": "اے ہمارے رب! ہمیں اپنے پاس سے رحمت عطا فرما اور ہمارے کام میں ہمارے لیے بھلائی اور درست راستہ مہیا فرما۔", "ref": "Al-Kahf 18:10", "au": ["018010"], "full": [["اِذْ اَوَی الْفِتْیَةُ اِلَی الْكَهْفِ فَقَالُوْا", "رَبَّنَاۤ اٰتِنَا مِنْ لَّدُنْكَ رَحْمَةً وَّهَیِّئْ لَنَا مِنْ اَمْرِنَا رَشَدًا ۟", ""]], "fullar": [["إِذۡ أَوَى ٱلۡفِتۡيَةُ إِلَى ٱلۡكَهۡفِ فَقَالُواْ", "رَبَّنَآ ءَاتِنَا مِن لَّدُنكَ رَحۡمَةٗ وَهَيِّئۡ لَنَا مِنۡ أَمۡرِنَا رَشَدٗا", ""]]}, {"id": 4, "cats": {"iman": "Forgiveness & dying with the righteous"}, "ar": "رَبَّنَآ إِنَّنَا سَمِعۡنَا مُنَادِيٗا يُنَادِي لِلۡإِيمَٰنِ أَنۡ ءَامِنُواْ بِرَبِّكُمۡ فَـَٔامَنَّاۚ رَبَّنَا فَٱغۡفِرۡ لَنَا ذُنُوبَنَا وَكَفِّرۡ عَنَّا سَيِّـَٔاتِنَا وَتَوَفَّنَا مَعَ ٱلۡأَبۡرَارِ", "ip": "رَبَّنَاۤ اِنَّنَا سَمِعْنَا مُنَادِیًا یُّنَادِیْ لِلْاِیْمَانِ اَنْ اٰمِنُوْا بِرَبِّكُمْ فَاٰمَنَّا ۖۗ— رَبَّنَا فَاغْفِرْ لَنَا ذُنُوْبَنَا وَكَفِّرْ عَنَّا سَیِّاٰتِنَا وَتَوَفَّنَا مَعَ الْاَبْرَارِ ۟ۚ", "en": "Our Lord! We heard a caller calling to faith: 'Believe in your Lord,' so we believed. Our Lord! Forgive our sins, remove our misdeeds, and let us die among the righteous.", "ur": "اے ہمارے رب! ہم نے ایک پکارنے والے کو ایمان کی طرف بلاتے سنا کہ اپنے رب پر ایمان لاؤ، پس ہم ایمان لے آئے۔ اے ہمارے رب! ہمارے گناہ بخش دے، ہماری برائیاں دور فرما اور ہمیں نیک لوگوں کے ساتھ موت عطا فرما۔", "ref": "Aal-Imran 3:193", "au": ["003193"]}, {"id": 5, "cats": {"iman": "Perfect our light"}, "ar": "رَبَّنَآ أَتۡمِمۡ لَنَا نُورَنَا وَٱغۡفِرۡ لَنَآۖ إِنَّكَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٞ", "ip": "رَبَّنَاۤ اَتْمِمْ لَنَا نُوْرَنَا وَاغْفِرْ لَنَا ۚ— اِنَّكَ عَلٰی كُلِّ شَیْءٍ قَدِیْرٌ ۟", "en": "Our Lord! Perfect our light for us and forgive us. Indeed, You have power over all things.", "ur": "اے ہمارے رب! ہمارا نور ہمارے لیے مکمل فرما اور ہمیں بخش دے، بے شک تو ہر چیز پر قادر ہے۔", "ref": "At-Tahrim 66:8", "au": ["066008"], "full": [["یٰۤاَیُّهَا الَّذِیْنَ اٰمَنُوْا تُوْبُوْۤا اِلَی اللّٰهِ تَوْبَةً نَّصُوْحًا ؕ— عَسٰی رَبُّكُمْ اَنْ یُّكَفِّرَ عَنْكُمْ سَیِّاٰتِكُمْ وَیُدْخِلَكُمْ جَنّٰتٍ تَجْرِیْ مِنْ تَحْتِهَا الْاَنْهٰرُ ۙ— یَوْمَ لَا یُخْزِی اللّٰهُ النَّبِیَّ وَالَّذِیْنَ اٰمَنُوْا مَعَهٗ ۚ— نُوْرُهُمْ یَسْعٰی بَیْنَ اَیْدِیْهِمْ وَبِاَیْمَانِهِمْ یَقُوْلُوْنَ", "رَبَّنَاۤ اَتْمِمْ لَنَا نُوْرَنَا وَاغْفِرْ لَنَا ۚ— اِنَّكَ عَلٰی كُلِّ شَیْءٍ قَدِیْرٌ ۟", ""]], "fullar": [["يَـٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُواْ تُوبُوٓاْ إِلَى ٱللَّهِ تَوۡبَةٗ نَّصُوحًا عَسَىٰ رَبُّكُمۡ أَن يُكَفِّرَ عَنكُمۡ سَيِّـَٔاتِكُمۡ وَيُدۡخِلَكُمۡ جَنَّـٰتٖ تَجۡرِي مِن تَحۡتِهَا ٱلۡأَنۡهَٰرُ يَوۡمَ لَا يُخۡزِي ٱللَّهُ ٱلنَّبِيَّ وَٱلَّذِينَ ءَامَنُواْ مَعَهُۥۖ نُورُهُمۡ يَسۡعَىٰ بَيۡنَ أَيۡدِيهِمۡ وَبِأَيۡمَٰنِهِمۡ يَقُولُونَ", "رَبَّنَآ أَتۡمِمۡ لَنَا نُورَنَا وَٱغۡفِرۡ لَنَآۖ إِنَّكَ عَلَىٰ كُلِّ شَيۡءٖ قَدِيرٞ", ""]]}, {"id": 6, "cats": {"tawbah": "Dua of Adam (AS) & Hawwa"}, "ar": "رَبَّنَا ظَلَمۡنَآ أَنفُسَنَا وَإِن لَّمۡ تَغۡفِرۡ لَنَا وَتَرۡحَمۡنَا لَنَكُونَنَّ مِنَ ٱلۡخَٰسِرِينَ", "ip": "رَبَّنَا ظَلَمْنَاۤ اَنْفُسَنَا ٚ— وَاِنْ لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُوْنَنَّ مِنَ الْخٰسِرِیْنَ ۟", "en": "Our Lord! We have wronged ourselves. If You do not forgive us and have mercy on us, we will surely be among the losers.", "ur": "اے ہمارے رب! ہم نے اپنی جانوں پر ظلم کیا، اگر تو ہمیں نہ بخشے اور ہم پر رحم نہ فرمائے تو ہم یقیناً خسارہ پانے والوں میں سے ہو جائیں گے۔", "ref": "Al-A'raf 7:23", "au": ["007023"], "full": [["قَالَا", "رَبَّنَا ظَلَمْنَاۤ اَنْفُسَنَا ٚ— وَاِنْ لَّمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُوْنَنَّ مِنَ الْخٰسِرِیْنَ ۟", ""]], "fullar": [["قَالَا", "رَبَّنَا ظَلَمۡنَآ أَنفُسَنَا وَإِن لَّمۡ تَغۡفِرۡ لَنَا وَتَرۡحَمۡنَا لَنَكُونَنَّ مِنَ ٱلۡخَٰسِرِينَ", ""]]}, {"id": 7, "cats": {"tawbah": "Dua of Musa (AS) for forgiveness"}, "ar": "رَبِّ إِنِّي ظَلَمۡتُ نَفۡسِي فَٱغۡفِرۡ لِي", "ip": "رَبِّ اِنِّیْ ظَلَمْتُ نَفْسِیْ فَاغْفِرْ لِیْ", "en": "My Lord! I have wronged myself, so forgive me.", "ur": "اے میرے رب! میں نے اپنی جان پر ظلم کیا، پس مجھے بخش دے۔", "ref": "Al-Qasas 28:16", "au": ["028016"], "full": [["قَالَ", "رَبِّ اِنِّیْ ظَلَمْتُ نَفْسِیْ فَاغْفِرْ لِیْ", "فَغَفَرَ لَهٗ ؕ— اِنَّهٗ هُوَ الْغَفُوْرُ الرَّحِیْمُ ۟"]], "fullar": [["قَالَ", "رَبِّ إِنِّي ظَلَمۡتُ نَفۡسِي فَٱغۡفِرۡ لِي", "فَغَفَرَ لَهُۥٓۚ إِنَّهُۥ هُوَ ٱلۡغَفُورُ ٱلرَّحِيمُ"]]}, {"id": 8, "cats": {"ilm": "Increase in knowledge"}, "ar": "رَبِّ زِدۡنِي عِلۡمٗا", "ip": "رَبِّ زِدْنِیْ عِلْمًا ۟", "en": "My Lord! Increase me in knowledge.", "ur": "اے میرے رب! میرے علم میں اضافہ فرما۔", "ref": "Ta-Ha 20:114", "au": ["020114"], "full": [["فَتَعٰلَی اللّٰهُ الْمَلِكُ الْحَقُّ ۚ— وَلَا تَعْجَلْ بِالْقُرْاٰنِ مِنْ قَبْلِ اَنْ یُّقْضٰۤی اِلَیْكَ وَحْیُهٗ ؗ— وَقُلْ", "رَّبِّ زِدْنِیْ عِلْمًا ۟", ""]], "fullar": [["فَتَعَٰلَى ٱللَّهُ ٱلۡمَلِكُ ٱلۡحَقُّۗ وَلَا تَعۡجَلۡ بِٱلۡقُرۡءَانِ مِن قَبۡلِ أَن يُقۡضَىٰٓ إِلَيۡكَ وَحۡيُهُۥۖ وَقُل", "رَّبِّ زِدۡنِي عِلۡمٗا", ""]]}, {"id": 9, "cats": {"ilm": "Wisdom & the company of the righteous"}, "ar": "رَبِّ هَبۡ لِي حُكۡمٗا وَأَلۡحِقۡنِي بِٱلصَّـٰلِحِينَ", "ip": "رَبِّ هَبْ لِیْ حُكْمًا وَّاَلْحِقْنِیْ بِالصّٰلِحِیْنَ ۟ۙ", "en": "My Lord! Grant me wisdom and join me with the righteous.", "ur": "اے میرے رب! مجھے حکمت عطا فرما اور مجھے نیک لوگوں کے ساتھ شامل فرما۔", "ref": "Ash-Shu'ara 26:83", "au": ["026083"]}, {"id": 10, "cats": {"ilm": "Ease in speaking & tasks"}, "ar": "رَبِّ ٱشۡرَحۡ لِي صَدۡرِي ۝ وَيَسِّرۡ لِيٓ أَمۡرِي ۝ وَٱحۡلُلۡ عُقۡدَةٗ مِّن لِّسَانِي ۝ يَفۡقَهُواْ قَوۡلِي", "ip": "رَبِّ اشْرَحْ لِیْ صَدْرِیْ ۟ۙ وَیَسِّرْ لِیْۤ اَمْرِیْ ۟ۙ وَاحْلُلْ عُقْدَةً مِّنْ لِّسَانِیْ ۟ۙ یَفْقَهُوْا قَوْلِیْ ۪۟", "en": "My Lord! Open my chest for me, make my task easy for me, and untie the knot from my tongue so that they understand my speech.", "ur": "اے میرے رب! میرا سینہ کھول دے، میرا کام آسان فرما، میری زبان کی گرہ کھول دے تاکہ لوگ میری بات سمجھ سکیں۔", "ref": "Ta-Ha 20:25–28", "au": ["020025", "020026", "020027", "020028"], "full": [["قَالَ", "رَبِّ اشْرَحْ لِیْ صَدْرِیْ ۟ۙ", ""], ["", "وَیَسِّرْ لِیْۤ اَمْرِیْ ۟ۙ", ""], ["", "وَاحْلُلْ عُقْدَةً مِّنْ لِّسَانِیْ ۟ۙ", ""], ["", "یَفْقَهُوْا قَوْلِیْ ۪۟", ""]], "fullar": [["قَالَ", "رَبِّ ٱشۡرَحۡ لِي صَدۡرِي", ""], ["", "وَيَسِّرۡ لِيٓ أَمۡرِي", ""], ["", "وَٱحۡلُلۡ عُقۡدَةٗ مِّن لِّسَانِي", ""], ["", "يَفۡقَهُواْ قَوۡلِي", ""]]}, {"id": 11, "cats": {"parents": "Forgiveness for me & my parents"}, "ar": "رَبَّنَا ٱغۡفِرۡ لِي وَلِوَٰلِدَيَّ وَلِلۡمُؤۡمِنِينَ يَوۡمَ يَقُومُ ٱلۡحِسَابُ", "ip": "رَبَّنَا اغْفِرْ لِیْ وَلِوَالِدَیَّ وَلِلْمُؤْمِنِیْنَ یَوْمَ یَقُوْمُ الْحِسَابُ ۟۠", "en": "Our Lord! Forgive me, my parents, and all the believers on the Day the reckoning is established.", "ur": "اے ہمارے رب! مجھے، میرے والدین کو اور تمام مومنوں کو حساب قائم ہونے کے دن بخش دینا۔", "ref": "Ibrahim 14:41", "au": ["014041"]}, {"id": 12, "cats": {"family": "Children who establish salah"}, "ar": "رَبِّ ٱجۡعَلۡنِي مُقِيمَ ٱلصَّلَوٰةِ وَمِن ذُرِّيَّتِيۚ رَبَّنَا وَتَقَبَّلۡ دُعَآءِ", "ip": "رَبِّ اجْعَلْنِیْ مُقِیْمَ الصَّلٰوةِ وَمِنْ ذُرِّیَّتِیْ ۖۗ— رَبَّنَا وَتَقَبَّلْ دُعَآءِ ۟", "en": "My Lord! Make me one who establishes prayer, and from my descendants too. Our Lord! Accept my dua.", "ur": "اے میرے رب! مجھے نماز قائم کرنے والا بنا اور میری اولاد میں سے بھی، اے ہمارے رب! میری دعا قبول فرما۔", "ref": "Ibrahim 14:40", "au": ["014040"]}, {"id": 13, "cats": {"family": "Righteous children & gratitude", "parents": "Gratitude for blessings on my parents"}, "ar": "رَبِّ أَوۡزِعۡنِيٓ أَنۡ أَشۡكُرَ نِعۡمَتَكَ ٱلَّتِيٓ أَنۡعَمۡتَ عَلَيَّ وَعَلَىٰ وَٰلِدَيَّ وَأَنۡ أَعۡمَلَ صَٰلِحٗا تَرۡضَىٰهُ وَأَصۡلِحۡ لِي فِي ذُرِّيَّتِيٓۖ إِنِّي تُبۡتُ إِلَيۡكَ وَإِنِّي مِنَ ٱلۡمُسۡلِمِينَ", "ip": "رَبِّ اَوْزِعْنِیْۤ اَنْ اَشْكُرَ نِعْمَتَكَ الَّتِیْۤ اَنْعَمْتَ عَلَیَّ وَعَلٰی وَالِدَیَّ وَاَنْ اَعْمَلَ صَالِحًا تَرْضٰىهُ وَاَصْلِحْ لِیْ فِیْ ذُرِّیَّتِیْ ؕۚ— اِنِّیْ تُبْتُ اِلَیْكَ وَاِنِّیْ مِنَ الْمُسْلِمِیْنَ ۟", "en": "My Lord! Enable me to be grateful for Your favour which You bestowed on me and on my parents, and to do righteous deeds that please You, and make my children righteous. Indeed, I turn to You in repentance and I am of those who submit.", "ur": "اے میرے رب! مجھے توفیق دے کہ میں تیری اس نعمت کا شکر ادا کروں جو تو نے مجھ پر اور میرے والدین پر کی، اور ایسا نیک عمل کروں جسے تو پسند فرمائے، اور میری اولاد کی اصلاح فرما۔ بے شک میں تیری طرف توبہ کرتا ہوں اور میں فرمانبرداروں میں سے ہوں۔", "ref": "Al-Ahqaf 46:15", "au": ["046015"], "full": [["وَوَصَّیْنَا الْاِنْسَانَ بِوَالِدَیْهِ اِحْسٰنًا ؕ— حَمَلَتْهُ اُمُّهٗ كُرْهًا وَّوَضَعَتْهُ كُرْهًا ؕ— وَحَمْلُهٗ وَفِصٰلُهٗ ثَلٰثُوْنَ شَهْرًا ؕ— حَتّٰۤی اِذَا بَلَغَ اَشُدَّهٗ وَبَلَغَ اَرْبَعِیْنَ سَنَةً ۙ— قَالَ", "رَبِّ اَوْزِعْنِیْۤ اَنْ اَشْكُرَ نِعْمَتَكَ الَّتِیْۤ اَنْعَمْتَ عَلَیَّ وَعَلٰی وَالِدَیَّ وَاَنْ اَعْمَلَ صَالِحًا تَرْضٰىهُ وَاَصْلِحْ لِیْ فِیْ ذُرِّیَّتِیْ ؕۚ— اِنِّیْ تُبْتُ اِلَیْكَ وَاِنِّیْ مِنَ الْمُسْلِمِیْنَ ۟", ""]], "fullar": [["وَوَصَّيۡنَا ٱلۡإِنسَٰنَ بِوَٰلِدَيۡهِ إِحۡسَٰنًاۖ حَمَلَتۡهُ أُمُّهُۥ كُرۡهٗا وَوَضَعَتۡهُ كُرۡهٗاۖ وَحَمۡلُهُۥ وَفِصَٰلُهُۥ ثَلَٰثُونَ شَهۡرًاۚ حَتَّىٰٓ إِذَا بَلَغَ أَشُدَّهُۥ وَبَلَغَ أَرۡبَعِينَ سَنَةٗ قَالَ", "رَبِّ أَوۡزِعۡنِيٓ أَنۡ أَشۡكُرَ نِعۡمَتَكَ ٱلَّتِيٓ أَنۡعَمۡتَ عَلَيَّ وَعَلَىٰ وَٰلِدَيَّ وَأَنۡ أَعۡمَلَ صَٰلِحٗا تَرۡضَىٰهُ وَأَصۡلِحۡ لِي فِي ذُرِّيَّتِيٓۖ إِنِّي تُبۡتُ إِلَيۡكَ وَإِنِّي مِنَ ٱلۡمُسۡلِمِينَ", ""]]}, {"id": 14, "cats": {"family": "Coolness of the eyes"}, "ar": "رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعۡيُنٖ وَٱجۡعَلۡنَا لِلۡمُتَّقِينَ إِمَامًا", "ip": "رَبَّنَا هَبْ لَنَا مِنْ اَزْوَاجِنَا وَذُرِّیّٰتِنَا قُرَّةَ اَعْیُنٍ وَّاجْعَلْنَا لِلْمُتَّقِیْنَ اِمَامًا ۟", "en": "Our Lord! Grant us from our spouses and children the coolness of our eyes, and make us leaders of the God-fearing.", "ur": "اے ہمارے رب! ہمیں ہماری بیویوں اور اولاد کی طرف سے آنکھوں کی ٹھنڈک عطا فرما اور ہمیں متقیوں کا پیشوا بنا۔", "ref": "Al-Furqan 25:74", "au": ["025074"], "full": [["وَالَّذِیْنَ یَقُوْلُوْنَ", "رَبَّنَا هَبْ لَنَا مِنْ اَزْوَاجِنَا وَذُرِّیّٰتِنَا قُرَّةَ اَعْیُنٍ وَّاجْعَلْنَا لِلْمُتَّقِیْنَ اِمَامًا ۟", ""]], "fullar": [["وَٱلَّذِينَ يَقُولُونَ", "رَبَّنَا هَبۡ لَنَا مِنۡ أَزۡوَٰجِنَا وَذُرِّيَّـٰتِنَا قُرَّةَ أَعۡيُنٖ وَٱجۡعَلۡنَا لِلۡمُتَّقِينَ إِمَامًا", ""]]}, {"id": 15, "cats": {"rizq": "Dua of Musa (AS) for khair"}, "ar": "رَبِّ إِنِّي لِمَآ أَنزَلۡتَ إِلَيَّ مِنۡ خَيۡرٖ فَقِيرٞ", "ip": "رَبِّ اِنِّیْ لِمَاۤ اَنْزَلْتَ اِلَیَّ مِنْ خَیْرٍ فَقِیْرٌ ۟", "en": "My Lord! I am truly in need of whatever good You send down to me.", "ur": "اے میرے رب! تو جو بھی خیر میری طرف نازل فرمائے، میں اس کا محتاج ہوں۔", "ref": "Al-Qasas 28:24", "au": ["028024"], "full": [["فَسَقٰی لَهُمَا ثُمَّ تَوَلّٰۤی اِلَی الظِّلِّ فَقَالَ", "رَبِّ اِنِّیْ لِمَاۤ اَنْزَلْتَ اِلَیَّ مِنْ خَیْرٍ فَقِیْرٌ ۟", ""]], "fullar": [["فَسَقَىٰ لَهُمَا ثُمَّ تَوَلَّىٰٓ إِلَى ٱلظِّلِّ فَقَالَ", "رَبِّ إِنِّي لِمَآ أَنزَلۡتَ إِلَيَّ مِنۡ خَيۡرٖ فَقِيرٞ", ""]]}, {"id": 16, "cats": {"illness": "Dua of Ayyub (AS) in illness"}, "ar": "أَنِّي مَسَّنِيَ ٱلضُّرُّ وَأَنتَ أَرۡحَمُ ٱلرَّـٰحِمِينَ", "ip": "اَنِّیْ مَسَّنِیَ الضُّرُّ وَاَنْتَ اَرْحَمُ الرّٰحِمِیْنَ ۟ۚۖ", "en": "(O Allah!) Hardship has touched me, and You are the Most Merciful of the merciful.", "ur": "(اے اللہ!) مجھے تکلیف پہنچ گئی ہے اور تو سب رحم کرنے والوں سے زیادہ رحم فرمانے والا ہے۔", "ref": "Al-Anbiya 21:83", "au": ["021083"], "full": [["وَاَیُّوْبَ اِذْ نَادٰی رَبَّهٗۤ", "اَنِّیْ مَسَّنِیَ الضُّرُّ وَاَنْتَ اَرْحَمُ الرّٰحِمِیْنَ ۟ۚۖ", ""]], "fullar": [["۞وَأَيُّوبَ إِذۡ نَادَىٰ رَبَّهُۥٓ", "أَنِّي مَسَّنِيَ ٱلضُّرُّ وَأَنتَ أَرۡحَمُ ٱلرَّـٰحِمِينَ", ""]]}, {"id": 17, "cats": {"distress": "Dua of Yunus (AS) in distress"}, "ar": "لَآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّـٰلِمِينَ", "ip": "لَاۤ اِلٰهَ اِلَّاۤ اَنْتَ سُبْحٰنَكَ ۖۗ— اِنِّیْ كُنْتُ مِنَ الظّٰلِمِیْنَ ۟ۚۖ", "en": "There is no god but You. Glory be to You! Indeed, I was among the wrongdoers.", "ur": "تیرے سوا کوئی معبود نہیں، تو پاک ہے، بے شک میں ہی قصورواروں میں سے تھا۔", "ref": "Al-Anbiya 21:87", "au": ["021087"], "full": [["وَذَا النُّوْنِ اِذْ ذَّهَبَ مُغَاضِبًا فَظَنَّ اَنْ لَّنْ نَّقْدِرَ عَلَیْهِ فَنَادٰی فِی الظُّلُمٰتِ اَنْ", "لَّاۤ اِلٰهَ اِلَّاۤ اَنْتَ سُبْحٰنَكَ ۖۗ— اِنِّیْ كُنْتُ مِنَ الظّٰلِمِیْنَ ۟ۚۖ", ""]], "fullar": [["وَذَا ٱلنُّونِ إِذ ذَّهَبَ مُغَٰضِبٗا فَظَنَّ أَن لَّن نَّقۡدِرَ عَلَيۡهِ فَنَادَىٰ فِي ٱلظُّلُمَٰتِ أَن", "لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبۡحَٰنَكَ إِنِّي كُنتُ مِنَ ٱلظَّـٰلِمِينَ", ""]]}, {"id": 18, "cats": {"distress": "In fear & difficulty"}, "ar": "حَسۡبُنَا ٱللَّهُ وَنِعۡمَ ٱلۡوَكِيلُ", "ip": "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِیْلُ ۟", "en": "Allah is sufficient for us, and He is the best Disposer of affairs.", "ur": "اللہ ہمارے لیے کافی ہے اور وہ بہترین کارساز ہے۔", "ref": "Aal-Imran 3:173", "au": ["003173"], "full": [["اَلَّذِیْنَ قَالَ لَهُمُ النَّاسُ اِنَّ النَّاسَ قَدْ جَمَعُوْا لَكُمْ فَاخْشَوْهُمْ فَزَادَهُمْ اِیْمَانًا ۖۗ— وَّقَالُوْا", "حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِیْلُ ۟", ""]], "fullar": [["ٱلَّذِينَ قَالَ لَهُمُ ٱلنَّاسُ إِنَّ ٱلنَّاسَ قَدۡ جَمَعُواْ لَكُمۡ فَٱخۡشَوۡهُمۡ فَزَادَهُمۡ إِيمَٰنٗا وَقَالُواْ", "حَسۡبُنَا ٱللَّهُ وَنِعۡمَ ٱلۡوَكِيلُ", ""]]}, {"id": 19, "cats": {"oppressors": "Rescue from oppressors"}, "ar": "رَبِّ نَجِّنِي مِنَ ٱلۡقَوۡمِ ٱلظَّـٰلِمِينَ", "ip": "رَبِّ نَجِّنِیْ مِنَ الْقَوْمِ الظّٰلِمِیْنَ ۟۠", "en": "My Lord! Save me from the wrongdoing people.", "ur": "اے میرے رب! مجھے ظالم لوگوں سے نجات عطا فرما۔", "ref": "Al-Qasas 28:21", "au": ["028021"], "full": [["فَخَرَجَ مِنْهَا خَآىِٕفًا یَّتَرَقَّبُ ؗ— قَالَ", "رَبِّ نَجِّنِیْ مِنَ الْقَوْمِ الظّٰلِمِیْنَ ۟۠", ""]], "fullar": [["فَخَرَجَ مِنۡهَا خَآئِفٗا يَتَرَقَّبُۖ قَالَ", "رَبِّ نَجِّنِي مِنَ ٱلۡقَوۡمِ ٱلظَّـٰلِمِينَ", ""]]}, {"id": 20, "cats": {"oppressors": "Help against corrupters"}, "ar": "رَبِّ ٱنصُرۡنِي عَلَى ٱلۡقَوۡمِ ٱلۡمُفۡسِدِينَ", "ip": "رَبِّ انْصُرْنِیْ عَلَی الْقَوْمِ الْمُفْسِدِیْنَ ۟۠", "en": "My Lord! Help me against the people who spread corruption.", "ur": "اے میرے رب! فساد کرنے والوں کے مقابلے میں میری مدد فرما۔", "ref": "Al-'Ankabut 29:30", "au": ["029030"], "full": [["قَالَ", "رَبِّ انْصُرْنِیْ عَلَی الْقَوْمِ الْمُفْسِدِیْنَ ۟۠", ""]], "fullar": [["قَالَ", "رَبِّ ٱنصُرۡنِي عَلَى ٱلۡقَوۡمِ ٱلۡمُفۡسِدِينَ", ""]]}, {"id": 21, "cats": {"oppressors": "Not a trial for the wrongdoers"}, "ar": "رَبَّنَا لَا تَجۡعَلۡنَا فِتۡنَةٗ لِّلۡقَوۡمِ ٱلظَّـٰلِمِينَ ۝ وَنَجِّنَا بِرَحۡمَتِكَ مِنَ ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ", "ip": "رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِّلْقَوْمِ الظّٰلِمِیْنَ ۟ۙ وَنَجِّنَا بِرَحْمَتِكَ مِنَ الْقَوْمِ الْكٰفِرِیْنَ ۟", "en": "Our Lord! Do not make us a trial for the wrongdoing people, and save us by Your mercy from the disbelieving people.", "ur": "اے ہمارے رب! ہمیں ظالم قوم کے لیے آزمائش نہ بنا اور اپنی رحمت سے ہمیں کافر قوم سے نجات عطا فرما۔", "ref": "Yunus 10:85–86", "au": ["010085", "010086"], "full": [["فَقَالُوْا عَلَی اللّٰهِ تَوَكَّلْنَا ۚ—", "رَبَّنَا لَا تَجْعَلْنَا فِتْنَةً لِّلْقَوْمِ الظّٰلِمِیْنَ ۟ۙ", ""], ["", "وَنَجِّنَا بِرَحْمَتِكَ مِنَ الْقَوْمِ الْكٰفِرِیْنَ ۟", ""]], "fullar": [["فَقَالُواْ عَلَى ٱللَّهِ تَوَكَّلۡنَا", "رَبَّنَا لَا تَجۡعَلۡنَا فِتۡنَةٗ لِّلۡقَوۡمِ ٱلظَّـٰلِمِينَ", ""], ["", "وَنَجِّنَا بِرَحۡمَتِكَ مِنَ ٱلۡقَوۡمِ ٱلۡكَٰفِرِينَ", ""]]}, {"id": 22, "cats": {"shaitan": "Refuge from the whispers of Shaitan"}, "ar": "رَبِّ أَعُوذُ بِكَ مِنۡ هَمَزَٰتِ ٱلشَّيَٰطِينِ ۝ وَأَعُوذُ بِكَ رَبِّ أَن يَحۡضُرُونِ", "ip": "رَبِّ اَعُوْذُ بِكَ مِنْ هَمَزٰتِ الشَّیٰطِیْنِ ۟ۙ وَاَعُوْذُ بِكَ رَبِّ اَنْ یَّحْضُرُوْنِ ۟", "en": "My Lord! I seek refuge in You from the whispers of the devils, and I seek refuge in You, my Lord, lest they come near me.", "ur": "اے میرے رب! میں شیطانوں کے وسوسوں سے تیری پناہ مانگتا ہوں، اور اے میرے رب! اس سے بھی پناہ مانگتا ہوں کہ وہ میرے پاس آئیں۔", "ref": "Al-Mu'minun 23:97–98", "au": ["023097", "023098"], "full": [["وَقُلْ", "رَّبِّ اَعُوْذُ بِكَ مِنْ هَمَزٰتِ الشَّیٰطِیْنِ ۟ۙ", ""], ["", "وَاَعُوْذُ بِكَ رَبِّ اَنْ یَّحْضُرُوْنِ ۟", ""]], "fullar": [["وَقُل", "رَّبِّ أَعُوذُ بِكَ مِنۡ هَمَزَٰتِ ٱلشَّيَٰطِينِ", ""], ["", "وَأَعُوذُ بِكَ رَبِّ أَن يَحۡضُرُونِ", ""]]}, {"id": 23, "cats": {"akhirah": "Good in this world & the next", "hajj": "Tawaf: Yemeni Corner to Black Stone"}, "ar": "رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةٗ وَفِي ٱلۡأٓخِرَةِ حَسَنَةٗ وَقِنَا عَذَابَ ٱلنَّارِ", "ip": "رَبَّنَاۤ اٰتِنَا فِی الدُّنْیَا حَسَنَةً وَّفِی الْاٰخِرَةِ حَسَنَةً وَّقِنَا عَذَابَ النَّارِ ۟", "en": "Our Lord! Give us good in this world and good in the Hereafter, and protect us from the punishment of the Fire.", "ur": "اے ہمارے رب! ہمیں دنیا میں بھی بھلائی عطا فرما، آخرت میں بھی بھلائی عطا فرما اور ہمیں آگ کے عذاب سے بچا۔", "ref": "Al-Baqarah 2:201", "note": "In Tawaf, the Prophet ﷺ recited this between the Yemeni Corner and the Black Stone (Abu Dawud 1892).", "au": ["002201"], "full": [["وَمِنْهُمْ مَّنْ یَّقُوْلُ", "رَبَّنَاۤ اٰتِنَا فِی الدُّنْیَا حَسَنَةً وَّفِی الْاٰخِرَةِ حَسَنَةً وَّقِنَا عَذَابَ النَّارِ ۟", ""]], "fullar": [["وَمِنۡهُم مَّن يَقُولُ", "رَبَّنَآ ءَاتِنَا فِي ٱلدُّنۡيَا حَسَنَةٗ وَفِي ٱلۡأٓخِرَةِ حَسَنَةٗ وَقِنَا عَذَابَ ٱلنَّارِ", ""]]}, {"id": 24, "cats": {"akhirah": "No disgrace on the Day of Judgement"}, "ar": "رَبَّنَا وَءَاتِنَا مَا وَعَدتَّنَا عَلَىٰ رُسُلِكَ وَلَا تُخۡزِنَا يَوۡمَ ٱلۡقِيَٰمَةِۖ إِنَّكَ لَا تُخۡلِفُ ٱلۡمِيعَادَ", "ip": "رَبَّنَا وَاٰتِنَا مَا وَعَدْتَّنَا عَلٰی رُسُلِكَ وَلَا تُخْزِنَا یَوْمَ الْقِیٰمَةِ ؕ— اِنَّكَ لَا تُخْلِفُ الْمِیْعَادَ ۟", "en": "Our Lord! Grant us what You promised us through Your messengers, and do not disgrace us on the Day of Resurrection. Indeed, You never break Your promise.", "ur": "اے ہمارے رب! اپنے رسولوں کے ذریعے جو وعدے تو نے ہم سے کیے ہیں وہ ہمیں عطا فرما، اور قیامت کے دن ہمیں رسوا نہ کرنا، بے شک تو وعدے کے خلاف نہیں کرتا۔", "ref": "Aal-Imran 3:194", "au": ["003194"]}, {"id": 25, "cats": {"jannah": "A home in Jannah"}, "ar": "رَبِّ ٱبۡنِ لِي عِندَكَ بَيۡتٗا فِي ٱلۡجَنَّةِ", "ip": "رَبِّ ابْنِ لِیْ عِنْدَكَ بَیْتًا فِی الْجَنَّةِ", "en": "My Lord! Build for me a house near You in Paradise.", "ur": "اے میرے رب! میرے لیے اپنے پاس جنت میں ایک گھر بنا دے۔", "ref": "At-Tahrim 66:11", "au": ["066011"], "full": [["وَضَرَبَ اللّٰهُ مَثَلًا لِّلَّذِیْنَ اٰمَنُوا امْرَاَتَ فِرْعَوْنَ ۘ— اِذْ قَالَتْ", "رَبِّ ابْنِ لِیْ عِنْدَكَ بَیْتًا فِی الْجَنَّةِ", "وَنَجِّنِیْ مِنْ فِرْعَوْنَ وَعَمَلِهٖ وَنَجِّنِیْ مِنَ الْقَوْمِ الظّٰلِمِیْنَ ۟ۙ"]], "fullar": [["وَضَرَبَ ٱللَّهُ مَثَلٗا لِّلَّذِينَ ءَامَنُواْ ٱمۡرَأَتَ فِرۡعَوۡنَ إِذۡ قَالَتۡ", "رَبِّ ٱبۡنِ لِي عِندَكَ بَيۡتٗا فِي ٱلۡجَنَّةِ", "وَنَجِّنِي مِن فِرۡعَوۡنَ وَعَمَلِهِۦ وَنَجِّنِي مِنَ ٱلۡقَوۡمِ ٱلظَّـٰلِمِينَ"]]}, {"id": 26, "cats": {"jannah": "Heirs of the Garden of Bliss"}, "ar": "وَٱجۡعَلۡنِي مِن وَرَثَةِ جَنَّةِ ٱلنَّعِيمِ", "ip": "وَاجْعَلْنِیْ مِنْ وَّرَثَةِ جَنَّةِ النَّعِیْمِ ۟ۙ", "en": "And make me among the inheritors of the Garden of Bliss.", "ur": "اور مجھے نعمتوں والی جنت کے وارثوں میں شامل فرما۔", "ref": "Ash-Shu'ara 26:85", "au": ["026085"]}, {"id": 27, "cats": {"jahannam": "Turn away the punishment of Hell"}, "ar": "رَبَّنَا ٱصۡرِفۡ عَنَّا عَذَابَ جَهَنَّمَۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا ۝ إِنَّهَا سَآءَتۡ مُسۡتَقَرّٗا وَمُقَامٗا", "ip": "رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖۗ— اِنَّ عَذَابَهَا كَانَ غَرَامًا ۟ۗۖ اِنَّهَا سَآءَتْ مُسْتَقَرًّا وَّمُقَامًا ۟", "en": "Our Lord! Turn away from us the punishment of Hell; indeed its punishment is clinging. Indeed, it is an evil settlement and residence.", "ur": "اے ہمارے رب! ہم سے جہنم کا عذاب دور فرما، بے شک اس کا عذاب چمٹ جانے والا ہے۔ بے شک وہ بہت برا ٹھکانا اور بہت بری رہائش گاہ ہے۔", "ref": "Al-Furqan 25:65–66", "au": ["025065", "025066"], "full": [["وَالَّذِیْنَ یَقُوْلُوْنَ", "رَبَّنَا اصْرِفْ عَنَّا عَذَابَ جَهَنَّمَ ۖۗ— اِنَّ عَذَابَهَا كَانَ غَرَامًا ۟ۗۖ", ""], ["", "اِنَّهَا سَآءَتْ مُسْتَقَرًّا وَّمُقَامًا ۟", ""]], "fullar": [["وَٱلَّذِينَ يَقُولُونَ", "رَبَّنَا ٱصۡرِفۡ عَنَّا عَذَابَ جَهَنَّمَۖ إِنَّ عَذَابَهَا كَانَ غَرَامًا", ""], ["", "إِنَّهَا سَآءَتۡ مُسۡتَقَرّٗا وَمُقَامٗا", ""]]}, {"id": 28, "cats": {"jahannam": "Reflecting on creation"}, "ar": "رَبَّنَا مَا خَلَقۡتَ هَٰذَا بَٰطِلٗا سُبۡحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ", "ip": "رَبَّنَا مَا خَلَقْتَ هٰذَا بَاطِلًا ۚ— سُبْحٰنَكَ فَقِنَا عَذَابَ النَّارِ ۟", "en": "Our Lord! You did not create all this without purpose. Glory be to You! So protect us from the punishment of the Fire.", "ur": "اے ہمارے رب! تو نے یہ سب کچھ بے مقصد پیدا نہیں کیا، تو پاک ہے، پس ہمیں آگ کے عذاب سے بچا لے۔", "ref": "Aal-Imran 3:191", "au": ["003191"], "full": [["الَّذِیْنَ یَذْكُرُوْنَ اللّٰهَ قِیٰمًا وَّقُعُوْدًا وَّعَلٰی جُنُوْبِهِمْ وَیَتَفَكَّرُوْنَ فِیْ خَلْقِ السَّمٰوٰتِ وَالْاَرْضِ ۚ—", "رَبَّنَا مَا خَلَقْتَ هٰذَا بَاطِلًا ۚ— سُبْحٰنَكَ فَقِنَا عَذَابَ النَّارِ ۟", ""]], "fullar": [["ٱلَّذِينَ يَذۡكُرُونَ ٱللَّهَ قِيَٰمٗا وَقُعُودٗا وَعَلَىٰ جُنُوبِهِمۡ وَيَتَفَكَّرُونَ فِي خَلۡقِ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ", "رَبَّنَا مَا خَلَقۡتَ هَٰذَا بَٰطِلٗا سُبۡحَٰنَكَ فَقِنَا عَذَابَ ٱلنَّارِ", ""]]}, {"id": 29, "cats": {"jahannam": "Saved from disgrace of the Fire"}, "ar": "رَبَّنَآ إِنَّكَ مَن تُدۡخِلِ ٱلنَّارَ فَقَدۡ أَخۡزَيۡتَهُۥۖ وَمَا لِلظَّـٰلِمِينَ مِنۡ أَنصَارٖ", "ip": "رَبَّنَاۤ اِنَّكَ مَنْ تُدْخِلِ النَّارَ فَقَدْ اَخْزَیْتَهٗ ؕ— وَمَا لِلظّٰلِمِیْنَ مِنْ اَنْصَارٍ ۟", "en": "Our Lord! Whoever You admit into the Fire, You have surely disgraced, and the wrongdoers will have no helpers.", "ur": "اے ہمارے رب! بے شک جسے تو آگ میں داخل کرے، یقیناً تو نے اسے رسوا کر دیا، اور ظالموں کا کوئی مددگار نہیں ہوگا۔", "ref": "Aal-Imran 3:192", "au": ["003192"]}, {"id": 30, "cats": {"ending": "Dua of Yusuf (AS): die as a Muslim"}, "ar": "تَوَفَّنِي مُسۡلِمٗا وَأَلۡحِقۡنِي بِٱلصَّـٰلِحِينَ", "ip": "تَوَفَّنِیْ مُسْلِمًا وَّاَلْحِقْنِیْ بِالصّٰلِحِیْنَ ۟", "en": "Let me die as a Muslim and join me with the righteous.", "ur": "مجھے اسلام کی حالت میں وفات دے اور مجھے نیک لوگوں کے ساتھ ملا دے۔", "ref": "Yusuf 12:101", "au": ["012101"], "full": [["رَبِّ قَدْ اٰتَیْتَنِیْ مِنَ الْمُلْكِ وَعَلَّمْتَنِیْ مِنْ تَاْوِیْلِ الْاَحَادِیْثِ ۚ— فَاطِرَ السَّمٰوٰتِ وَالْاَرْضِ ۫— اَنْتَ وَلِیّٖ فِی الدُّنْیَا وَالْاٰخِرَةِ ۚ—", "تَوَفَّنِیْ مُسْلِمًا وَّاَلْحِقْنِیْ بِالصّٰلِحِیْنَ ۟", ""]], "fullar": [["۞رَبِّ قَدۡ ءَاتَيۡتَنِي مِنَ ٱلۡمُلۡكِ وَعَلَّمۡتَنِي مِن تَأۡوِيلِ ٱلۡأَحَادِيثِۚ فَاطِرَ ٱلسَّمَٰوَٰتِ وَٱلۡأَرۡضِ أَنتَ وَلِيِّۦ فِي ٱلدُّنۡيَا وَٱلۡأٓخِرَةِۖ", "تَوَفَّنِي مُسۡلِمٗا وَأَلۡحِقۡنِي بِٱلصَّـٰلِحِينَ", ""]]}, {"id": 31, "cats": {"ending": "Patience & dying as Muslims"}, "ar": "رَبَّنَآ أَفۡرِغۡ عَلَيۡنَا صَبۡرٗا وَتَوَفَّنَا مُسۡلِمِينَ", "ip": "رَبَّنَاۤ اَفْرِغْ عَلَیْنَا صَبْرًا وَّتَوَفَّنَا مُسْلِمِیْنَ ۟۠", "en": "Our Lord! Pour patience upon us and let us die as Muslims.", "ur": "اے ہمارے رب! ہم پر صبر انڈیل دے اور ہمیں اسلام کی حالت میں وفات عطا فرما۔", "ref": "Al-A'raf 7:126", "au": ["007126"], "full": [["وَمَا تَنْقِمُ مِنَّاۤ اِلَّاۤ اَنْ اٰمَنَّا بِاٰیٰتِ رَبِّنَا لَمَّا جَآءَتْنَا ؕ—", "رَبَّنَاۤ اَفْرِغْ عَلَیْنَا صَبْرًا وَّتَوَفَّنَا مُسْلِمِیْنَ ۟۠", ""]], "fullar": [["وَمَا تَنقِمُ مِنَّآ إِلَّآ أَنۡ ءَامَنَّا بِـَٔايَٰتِ رَبِّنَا لَمَّا جَآءَتۡنَاۚ", "رَبَّنَآ أَفۡرِغۡ عَلَيۡنَا صَبۡرٗا وَتَوَفَّنَا مُسۡلِمِينَ", ""]]}, {"id": 32, "cats": {"ummah": "For the believers before us"}, "ar": "رَبَّنَا ٱغۡفِرۡ لَنَا وَلِإِخۡوَٰنِنَا ٱلَّذِينَ سَبَقُونَا بِٱلۡإِيمَٰنِ وَلَا تَجۡعَلۡ فِي قُلُوبِنَا غِلّٗا لِّلَّذِينَ ءَامَنُواْ رَبَّنَآ إِنَّكَ رَءُوفٞ رَّحِيمٌ", "ip": "رَبَّنَا اغْفِرْ لَنَا وَلِاِخْوَانِنَا الَّذِیْنَ سَبَقُوْنَا بِالْاِیْمَانِ وَلَا تَجْعَلْ فِیْ قُلُوْبِنَا غِلًّا لِّلَّذِیْنَ اٰمَنُوْا رَبَّنَاۤ اِنَّكَ رَءُوْفٌ رَّحِیْمٌ ۟۠", "en": "Our Lord! Forgive us and our brothers who preceded us in faith, and put no resentment in our hearts toward those who believe. Our Lord! You are Most Kind, Most Merciful.", "ur": "اے ہمارے رب! ہمیں اور ہمارے ان بھائیوں کو بخش دے جو ہم سے پہلے ایمان لائے، اور ہمارے دلوں میں ایمان والوں کے لیے کوئی کینہ نہ رکھ۔ اے ہمارے رب! بے شک تو بہت شفقت کرنے والا، نہایت رحم والا ہے۔", "ref": "Al-Hashr 59:10", "au": ["059010"], "full": [["وَالَّذِیْنَ جَآءُوْ مِنْ بَعْدِهِمْ یَقُوْلُوْنَ", "رَبَّنَا اغْفِرْ لَنَا وَلِاِخْوَانِنَا الَّذِیْنَ سَبَقُوْنَا بِالْاِیْمَانِ وَلَا تَجْعَلْ فِیْ قُلُوْبِنَا غِلًّا لِّلَّذِیْنَ اٰمَنُوْا رَبَّنَاۤ اِنَّكَ رَءُوْفٌ رَّحِیْمٌ ۟۠", ""]], "fullar": [["وَٱلَّذِينَ جَآءُو مِنۢ بَعۡدِهِمۡ يَقُولُونَ", "رَبَّنَا ٱغۡفِرۡ لَنَا وَلِإِخۡوَٰنِنَا ٱلَّذِينَ سَبَقُونَا بِٱلۡإِيمَٰنِ وَلَا تَجۡعَلۡ فِي قُلُوبِنَا غِلّٗا لِّلَّذِينَ ءَامَنُواْ رَبَّنَآ إِنَّكَ رَءُوفٞ رَّحِيمٌ", ""]]}, {"id": 33, "cats": {"ummah": "Dua of Nuh (AS) for all believers", "parents": "Dua of Nuh (AS) for parents"}, "ar": "رَبِّ ٱغۡفِرۡ لِي وَلِوَٰلِدَيَّ وَلِمَن دَخَلَ بَيۡتِيَ مُؤۡمِنٗا وَلِلۡمُؤۡمِنِينَ وَٱلۡمُؤۡمِنَٰتِ", "ip": "رَبِّ اغْفِرْ لِیْ وَلِوَالِدَیَّ وَلِمَنْ دَخَلَ بَیْتِیَ مُؤْمِنًا وَّلِلْمُؤْمِنِیْنَ وَالْمُؤْمِنٰتِ", "en": "My Lord! Forgive me, my parents, whoever enters my home as a believer, and all believing men and women.", "ur": "اے میرے رب! مجھے، میرے والدین کو، جو ایمان کے ساتھ میرے گھر میں داخل ہو، اور تمام مومن مردوں اور عورتوں کو بخش دے۔", "ref": "Nuh 71:28", "au": ["071028"], "full": [["", "رَبِّ اغْفِرْ لِیْ وَلِوَالِدَیَّ وَلِمَنْ دَخَلَ بَیْتِیَ مُؤْمِنًا وَّلِلْمُؤْمِنِیْنَ وَالْمُؤْمِنٰتِ ؕ—", "وَلَا تَزِدِ الظّٰلِمِیْنَ اِلَّا تَبَارًا ۟۠"]], "fullar": [["", "رَّبِّ ٱغۡفِرۡ لِي وَلِوَٰلِدَيَّ وَلِمَن دَخَلَ بَيۡتِيَ مُؤۡمِنٗا وَلِلۡمُؤۡمِنِينَ وَٱلۡمُؤۡمِنَٰتِۖ", "وَلَا تَزِدِ ٱلظَّـٰلِمِينَ إِلَّا تَبَارَۢا"]]}, {"id": 34, "cats": {"shukr": "Dua of Sulaiman (AS) for gratitude"}, "ar": "فَتَبَسَّمَ ضَاحِكٗا مِّن قَوۡلِهَا وَقَالَ رَبِّ أَوۡزِعۡنِيٓ أَنۡ أَشۡكُرَ نِعۡمَتَكَ ٱلَّتِيٓ أَنۡعَمۡتَ عَلَيَّ وَعَلَىٰ وَٰلِدَيَّ وَأَنۡ أَعۡمَلَ صَٰلِحٗا تَرۡضَىٰهُ وَأَدۡخِلۡنِي بِرَحۡمَتِكَ فِي عِبَادِكَ ٱلصَّـٰلِحِينَ", "ip": "فَتَبَسَّمَ ضَاحِكًا مِّنْ قَوْلِهَا وَقَالَ رَبِّ اَوْزِعْنِیْۤ اَنْ اَشْكُرَ نِعْمَتَكَ الَّتِیْۤ اَنْعَمْتَ عَلَیَّ وَعَلٰی وَالِدَیَّ وَاَنْ اَعْمَلَ صَالِحًا تَرْضٰىهُ وَاَدْخِلْنِیْ بِرَحْمَتِكَ فِیْ عِبَادِكَ الصّٰلِحِیْنَ ۟", "en": "So Sulaiman (AS) smiled, amused at her words, and said: My Lord! Enable me to be grateful for Your favour which You bestowed on me and on my parents, and to do righteous deeds that please You, and admit me by Your mercy among Your righteous servants.", "ur": "پس سلیمانؑ اس کی بات پر مسکرا کر ہنس پڑے اور عرض کیا: اے میرے رب! مجھے توفیق دے کہ میں تیری اس نعمت کا شکر ادا کروں جو تو نے مجھ پر اور میرے والدین پر فرمائی، اور یہ کہ میں ایسے نیک عمل کروں جن سے تو راضی ہو، اور اپنی رحمت سے مجھے اپنے نیک بندوں میں داخل فرما۔", "ref": "An-Naml 27:19", "au": ["027019"]}, {"id": 35, "cats": {"tawakkul": "In You we trust"}, "ar": "رَبَّنَا عَلَيۡكَ تَوَكَّلۡنَا وَإِلَيۡكَ أَنَبۡنَا وَإِلَيۡكَ ٱلۡمَصِيرُ", "ip": "رَبَّنَا عَلَیْكَ تَوَكَّلْنَا وَاِلَیْكَ اَنَبْنَا وَاِلَیْكَ الْمَصِیْرُ ۟", "en": "Our Lord! In You we have put our trust, to You we have turned, and to You is the final return.", "ur": "اے ہمارے رب! ہم نے تجھ ہی پر بھروسہ کیا، تیری ہی طرف رجوع کیا اور تیری ہی طرف لوٹ کر جانا ہے۔", "ref": "Al-Mumtahanah 60:4", "au": ["060004"], "full": [["قَدْ كَانَتْ لَكُمْ اُسْوَةٌ حَسَنَةٌ فِیْۤ اِبْرٰهِیْمَ وَالَّذِیْنَ مَعَهٗ ۚ— اِذْ قَالُوْا لِقَوْمِهِمْ اِنَّا بُرَءٰٓؤُا مِنْكُمْ وَمِمَّا تَعْبُدُوْنَ مِنْ دُوْنِ اللّٰهِ ؗ— كَفَرْنَا بِكُمْ وَبَدَا بَیْنَنَا وَبَیْنَكُمُ الْعَدَاوَةُ وَالْبَغْضَآءُ اَبَدًا حَتّٰی تُؤْمِنُوْا بِاللّٰهِ وَحْدَهٗۤ اِلَّا قَوْلَ اِبْرٰهِیْمَ لِاَبِیْهِ لَاَسْتَغْفِرَنَّ لَكَ وَمَاۤ اَمْلِكُ لَكَ مِنَ اللّٰهِ مِنْ شَیْءٍ ؕ—", "رَبَّنَا عَلَیْكَ تَوَكَّلْنَا وَاِلَیْكَ اَنَبْنَا وَاِلَیْكَ الْمَصِیْرُ ۟", ""]], "fullar": [["قَدۡ كَانَتۡ لَكُمۡ أُسۡوَةٌ حَسَنَةٞ فِيٓ إِبۡرَٰهِيمَ وَٱلَّذِينَ مَعَهُۥٓ إِذۡ قَالُواْ لِقَوۡمِهِمۡ إِنَّا بُرَءَـٰٓؤُاْ مِنكُمۡ وَمِمَّا تَعۡبُدُونَ مِن دُونِ ٱللَّهِ كَفَرۡنَا بِكُمۡ وَبَدَا بَيۡنَنَا وَبَيۡنَكُمُ ٱلۡعَدَٰوَةُ وَٱلۡبَغۡضَآءُ أَبَدًا حَتَّىٰ تُؤۡمِنُواْ بِٱللَّهِ وَحۡدَهُۥٓ إِلَّا قَوۡلَ إِبۡرَٰهِيمَ لِأَبِيهِ لَأَسۡتَغۡفِرَنَّ لَكَ وَمَآ أَمۡلِكُ لَكَ مِنَ ٱللَّهِ مِن شَيۡءٖۖ", "رَّبَّنَا عَلَيۡكَ تَوَكَّلۡنَا وَإِلَيۡكَ أَنَبۡنَا وَإِلَيۡكَ ٱلۡمَصِيرُ", ""]]}, {"id": 36, "cats": {"tawakkul": "Handing my affair to Allah"}, "ar": "وَأُفَوِّضُ أَمۡرِيٓ إِلَى ٱللَّهِۚ إِنَّ ٱللَّهَ بَصِيرُۢ بِٱلۡعِبَادِ", "ip": "وَاُفَوِّضُ اَمْرِیْۤ اِلَی اللّٰهِ ؕ— اِنَّ اللّٰهَ بَصِیْرٌ بِالْعِبَادِ ۟", "en": "I entrust my affair to Allah. Indeed, Allah sees His servants well.", "ur": "میں اپنا معاملہ اللہ کے سپرد کرتا ہوں، بے شک اللہ بندوں کو خوب دیکھنے والا ہے۔", "ref": "Ghafir 40:44", "au": ["040044"], "full": [["فَسَتَذْكُرُوْنَ مَاۤ اَقُوْلُ لَكُمْ ؕ—", "وَاُفَوِّضُ اَمْرِیْۤ اِلَی اللّٰهِ ؕ— اِنَّ اللّٰهَ بَصِیْرٌ بِالْعِبَادِ ۟", ""]], "fullar": [["فَسَتَذۡكُرُونَ مَآ أَقُولُ لَكُمۡۚ", "وَأُفَوِّضُ أَمۡرِيٓ إِلَى ٱللَّهِۚ إِنَّ ٱللَّهَ بَصِيرُۢ بِٱلۡعِبَادِ", ""]]}, {"id": 37, "cats": {"acceptance": "Accept from us"}, "ar": "رَبَّنَا تَقَبَّلۡ مِنَّآۖ إِنَّكَ أَنتَ ٱلسَّمِيعُ ٱلۡعَلِيمُ ۝ وَتُبۡ عَلَيۡنَآۖ إِنَّكَ أَنتَ ٱلتَّوَّابُ ٱلرَّحِيمُ", "ip": "رَبَّنَا تَقَبَّلْ مِنَّا ؕ— اِنَّكَ اَنْتَ السَّمِیْعُ الْعَلِیْمُ ۟ وَتُبْ عَلَیْنَا ۚ— اِنَّكَ اَنْتَ التَّوَّابُ الرَّحِیْمُ ۟", "en": "Our Lord! Accept from us; indeed You are the All-Hearing, the All-Knowing. And accept our repentance; indeed You are the Accepter of repentance, the Most Merciful.", "ur": "اے ہمارے رب! ہم سے قبول فرما، بے شک تو ہی سب کچھ سننے والا، جاننے والا ہے۔ اور ہماری توبہ قبول فرما، بے شک تو ہی بہت توبہ قبول کرنے والا، نہایت رحم والا ہے۔", "ref": "Al-Baqarah 2:127–128", "au": ["002127", "002128"], "full": [["وَاِذْ یَرْفَعُ اِبْرٰهٖمُ الْقَوَاعِدَ مِنَ الْبَیْتِ وَاِسْمٰعِیْلُ ؕ—", "رَبَّنَا تَقَبَّلْ مِنَّا ؕ— اِنَّكَ اَنْتَ السَّمِیْعُ الْعَلِیْمُ ۟", ""], ["رَبَّنَا وَاجْعَلْنَا مُسْلِمَیْنِ لَكَ وَمِنْ ذُرِّیَّتِنَاۤ اُمَّةً مُّسْلِمَةً لَّكَ ۪— وَاَرِنَا مَنَاسِكَنَا", "وَتُبْ عَلَیْنَا ۚ— اِنَّكَ اَنْتَ التَّوَّابُ الرَّحِیْمُ ۟", ""]], "fullar": [["وَإِذۡ يَرۡفَعُ إِبۡرَٰهِـۧمُ ٱلۡقَوَاعِدَ مِنَ ٱلۡبَيۡتِ وَإِسۡمَٰعِيلُ", "رَبَّنَا تَقَبَّلۡ مِنَّآۖ إِنَّكَ أَنتَ ٱلسَّمِيعُ ٱلۡعَلِيمُ", ""], ["رَبَّنَا وَٱجۡعَلۡنَا مُسۡلِمَيۡنِ لَكَ وَمِن ذُرِّيَّتِنَآ أُمَّةٗ مُّسۡلِمَةٗ لَّكَ وَأَرِنَا مَنَاسِكَنَا", "وَتُبۡ عَلَيۡنَآۖ إِنَّكَ أَنتَ ٱلتَّوَّابُ ٱلرَّحِيمُ", ""]]}, {"id": 38, "cats": {"hajj": "Talbiyah"}, "ar": "لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ", "ip": "لَبَّیْكَ اللّٰهُمَّ لَبَّیْكَ، لَبَّیْكَ لَا شَرِیْكَ لَكَ لَبَّیْكَ، اِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِیْكَ لَكَ", "en": "Here I am, O Allah, here I am. Here I am, You have no partner, here I am. All praise, blessings and sovereignty belong to You. You have no partner.", "ur": "حاضر ہوں اے اللہ، میں حاضر ہوں۔ حاضر ہوں، تیرا کوئی شریک نہیں، میں حاضر ہوں۔ بے شک تمام تعریف، نعمت اور بادشاہی تیری ہی ہے، تیرا کوئی شریک نہیں۔", "ref": "Bukhari 1549, Muslim 1184", "note": "Recite after entering Ihram until you start Tawaf (Umrah) or the first Jamarah on 10th Dhul Hijjah (Hajj)."}, {"id": 39, "cats": {"hajj": "Starting each round of Tawaf"}, "ar": "بِسْمِ اللَّهِ، وَاللَّهُ أَكْبَرُ", "ip": "بِسْمِ اللّٰهِ، وَاللّٰهُ اَكْبَرُ", "en": "In the name of Allah, and Allah is the Greatest.", "ur": "اللہ کے نام سے، اور اللہ سب سے بڑا ہے۔", "ref": "Bukhari 1613 (takbir); Bayhaqi 5/79 (Ibn Umar)", "note": "Said when facing or pointing to the Black Stone (Hajr al-Aswad)."}, {"id": 40, "cats": {"hajj": "At Maqam Ibrahim after Tawaf"}, "ar": "وَٱتَّخِذُواْ مِن مَّقَامِ إِبۡرَٰهِـۧمَ مُصَلّٗى", "ip": "وَاتَّخِذُوْا مِنْ مَّقَامِ اِبْرٰهٖمَ مُصَلًّی", "en": "And take the standing place of Ibrahim as a place of prayer.", "ur": "اور مقامِ ابراہیم کو نماز کی جگہ بناؤ۔", "ref": "Al-Baqarah 2:125 · Muslim 1218", "note": "Recite, then pray two rak'ahs behind Maqam Ibrahim.", "au": ["002125"], "full": [["وَاِذْ جَعَلْنَا الْبَیْتَ مَثَابَةً لِّلنَّاسِ وَاَمْنًا ؕ—", "وَاتَّخِذُوْا مِنْ مَّقَامِ اِبْرٰهٖمَ مُصَلًّی ؕ—", "وَعَهِدْنَاۤ اِلٰۤی اِبْرٰهٖمَ وَاِسْمٰعِیْلَ اَنْ طَهِّرَا بَیْتِیَ لِلطَّآىِٕفِیْنَ وَالْعٰكِفِیْنَ وَالرُّكَّعِ السُّجُوْدِ ۟"]], "fullar": [["وَإِذۡ جَعَلۡنَا ٱلۡبَيۡتَ مَثَابَةٗ لِّلنَّاسِ وَأَمۡنٗا", "وَٱتَّخِذُواْ مِن مَّقَامِ إِبۡرَٰهِـۧمَ مُصَلّٗىۖ", "وَعَهِدۡنَآ إِلَىٰٓ إِبۡرَٰهِـۧمَ وَإِسۡمَٰعِيلَ أَن طَهِّرَا بَيۡتِيَ لِلطَّآئِفِينَ وَٱلۡعَٰكِفِينَ وَٱلرُّكَّعِ ٱلسُّجُودِ"]]}, {"id": 41, "cats": {"hajj": "Approaching Safa (once, before Sa'i)"}, "ar": "إِنَّ ٱلصَّفَا وَٱلۡمَرۡوَةَ مِن شَعَآئِرِ ٱللَّهِ — أَبْدَأُ بِمَا بَدَأَ اللَّهُ بِهِ", "ip": "اِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَآىِٕرِ اللّٰهِ ، اَبْدَاُ بِمَا بَدَاَ اللّٰهُ بِهِ", "en": "Indeed, Safa and Marwah are among the symbols of Allah. I begin with what Allah began with.", "ur": "بے شک صفا اور مروہ اللہ کی نشانیوں میں سے ہیں۔ میں اسی سے شروع کرتا ہوں جس سے اللہ نے شروع کیا۔", "ref": "Al-Baqarah 2:158 · Muslim 1218", "au": ["002158"], "full": [["", "اِنَّ الصَّفَا وَالْمَرْوَةَ مِنْ شَعَآىِٕرِ اللّٰهِ ۚ—", "فَمَنْ حَجَّ الْبَیْتَ اَوِ اعْتَمَرَ فَلَا جُنَاحَ عَلَیْهِ اَنْ یَّطَّوَّفَ بِهِمَا ؕ— وَمَنْ تَطَوَّعَ خَیْرًا ۙ— فَاِنَّ اللّٰهَ شَاكِرٌ عَلِیْمٌ ۟"]], "fullar": [["", "۞إِنَّ ٱلصَّفَا وَٱلۡمَرۡوَةَ مِن شَعَآئِرِ ٱللَّهِۖ", "فَمَنۡ حَجَّ ٱلۡبَيۡتَ أَوِ ٱعۡتَمَرَ فَلَا جُنَاحَ عَلَيۡهِ أَن يَطَّوَّفَ بِهِمَاۚ وَمَن تَطَوَّعَ خَيۡرٗا فَإِنَّ ٱللَّهَ شَاكِرٌ عَلِيمٌ"]]}, {"id": 42, "cats": {"hajj": "On Safa & Marwah (facing the Ka'bah)"}, "ar": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ، لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ", "ip": "اللّٰهُ اَكْبَرُ، اللّٰهُ اَكْبَرُ، اللّٰهُ اَكْبَرُ، لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهُ لَا شَرِیْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلٰی كُلِّ شَیْءٍ قَدِیْرٌ، لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهُ، اَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْاَحْزَابَ وَحْدَهُ", "en": "Allah is the Greatest (×3). There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things. There is no god but Allah alone; He fulfilled His promise, helped His servant, and defeated the confederates alone.", "ur": "اللہ سب سے بڑا ہے (تین بار)۔ اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں، اسی کی بادشاہی ہے اور اسی کی تعریف ہے، اور وہ ہر چیز پر قادر ہے۔ اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس نے اپنا وعدہ پورا کیا، اپنے بندے کی مدد کی اور اکیلے ہی لشکروں کو شکست دی۔", "ref": "Muslim 1218", "note": "Say it three times, making your own dua in between."}, {"id": 43, "cats": {"hajj": "Best dua on the Day of Arafah"}, "ar": "لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ", "ip": "لَا اِلٰهَ اِلَّا اللّٰهُ وَحْدَهُ لَا شَرِیْكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلٰی كُلِّ شَیْءٍ قَدِیْرٌ", "en": "There is no god but Allah alone, without partner. His is the dominion and His is the praise, and He has power over all things.", "ur": "اللہ کے سوا کوئی معبود نہیں، وہ اکیلا ہے، اس کا کوئی شریک نہیں، اسی کی بادشاہی ہے اور اسی کی تعریف ہے، اور وہ ہر چیز پر قادر ہے۔", "ref": "Tirmidhi 3585 (hasan)", "note": "The Prophet ﷺ said the best dua is the dua of the Day of Arafah, and the best thing he and the prophets before him said is this."}, {"id": 44, "cats": {"hajj": "Throwing each pebble at the Jamarat"}, "ar": "اللَّهُ أَكْبَرُ", "ip": "اللّٰهُ اَكْبَرُ", "en": "Allah is the Greatest.", "ur": "اللہ سب سے بڑا ہے۔", "ref": "Bukhari 1751", "note": "Say it with every pebble. After the 1st and 2nd Jamarah, step aside, face the Qiblah and make a long dua."}, {"id": 45, "cats": {"masjid": "Entering the masjid", "hajj": "Entering Masjid al-Haram / an-Nabawi"}, "ar": "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ", "ip": "اللّٰهُمَّ افْتَحْ لِیْ اَبْوَابَ رَحْمَتِكَ", "en": "O Allah! Open for me the doors of Your mercy.", "ur": "اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے۔", "ref": "Muslim 713", "note": "Enter with the right foot."}, {"id": 46, "cats": {"masjid": "Leaving the masjid"}, "ar": "اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ", "ip": "اللّٰهُمَّ اِنِّیْ اَسْاَلُكَ مِنْ فَضْلِكَ", "en": "O Allah! I ask You of Your bounty.", "ur": "اے اللہ! میں تجھ سے تیرے فضل کا سوال کرتا ہوں۔", "ref": "Muslim 713", "note": "Leave with the left foot."}, {"id": 47, "cats": {"travel": "Dua for travelling", "hajj": "Setting off for Hajj"}, "ar": "اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَٰذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَىٰ رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَٰذَا الْبِرَّ وَالتَّقْوَىٰ، وَمِنَ الْعَمَلِ مَا تَرْضَىٰ، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَٰذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ", "ip": "اللّٰهُ اَكْبَرُ، اللّٰهُ اَكْبَرُ، اللّٰهُ اَكْبَرُ، سُبْحَانَ الَّذِیْ سَخَّرَ لَنَا هٰذَا وَمَا كُنَّا لَهُ مُقْرِنِیْنَ، وَاِنَّا اِلٰی رَبِّنَا لَمُنْقَلِبُوْنَ، اللّٰهُمَّ اِنَّا نَسْاَلُكَ فِیْ سَفَرِنَا هٰذَا الْبِرَّ وَالتَّقْوٰی، وَمِنَ الْعَمَلِ مَا تَرْضٰی، اللّٰهُمَّ هَوِّنْ عَلَیْنَا سَفَرَنَا هٰذَا وَاطْوِ عَنَّا بُعْدَهُ، اللّٰهُمَّ اَنْتَ الصَّاحِبُ فِیْ السَّفَرِ، وَالْخَلِیْفَةُ فِیْ الْاَهْلِ، اللّٰهُمَّ اِنِّیْ اَعُوْذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوْءِ الْمُنْقَلَبِ فِیْ الْمَالِ وَالْاَهْلِ", "en": "Allah is the Greatest (×3). Glory be to Him who has subjected this to us, and we could never have done it ourselves, and to our Lord we will surely return. O Allah, we ask You on this journey for righteousness and piety, and deeds that please You. O Allah, make this journey easy for us and shorten its distance. O Allah, You are the Companion on the journey and the Guardian of the family. O Allah, I seek refuge in You from the hardships of travel, from distressing sights, and from an evil return to my wealth and family.", "ur": "اللہ سب سے بڑا ہے (تین بار)۔ پاک ہے وہ ذات جس نے اسے ہمارے قابو میں کر دیا، ہم اسے قابو میں لانے والے نہ تھے، اور بے شک ہم اپنے رب کی طرف لوٹنے والے ہیں۔ اے اللہ! ہم اپنے اس سفر میں تجھ سے نیکی اور تقویٰ کا سوال کرتے ہیں، اور ایسے عمل کا جسے تو پسند کرے۔ اے اللہ! ہمارا یہ سفر ہم پر آسان کر دے اور اس کی دوری ہمارے لیے لپیٹ دے۔ اے اللہ! تو ہی سفر میں ساتھی اور گھر والوں میں نگہبان ہے۔ اے اللہ! میں سفر کی مشقت، برے منظر، اور مال و اہل میں بری واپسی سے تیری پناہ مانگتا ہوں۔", "ref": "Muslim 1342", "note": "Recite once seated in your car, plane or bus."}, {"id": 48, "cats": {"travel": "Stopping at a new place"}, "ar": "أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", "ip": "اَعُوْذُ بِكَلِمَاتِ اللّٰهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", "en": "I seek refuge in the perfect words of Allah from the evil of what He has created.", "ur": "میں اللہ کے کامل کلمات کی پناہ مانگتا ہوں ہر اس چیز کے شر سے جو اس نے پیدا کی۔", "ref": "Muslim 2708", "note": "Whoever says this when stopping at a place, nothing will harm him until he leaves it."}, {"id": 49, "cats": {"travel": "Returning home from a journey"}, "ar": "آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ", "ip": "آیِبُوْنَ، تَائِبُوْنَ، عَابِدُوْنَ، لِرَبِّنَا حَامِدُوْنَ", "en": "We return, repenting, worshipping, and praising our Lord.", "ur": "ہم لوٹنے والے ہیں، توبہ کرنے والے، عبادت کرنے والے، اور اپنے رب کی تعریف کرنے والے ہیں۔", "ref": "Muslim 1342", "note": "Add this to the travel dua on the way back."}], "zikr": {"kursi": "اَللّٰهُ لَاۤ اِلٰهَ اِلَّا هُوَ ۚ— اَلْحَیُّ الْقَیُّوْمُ ۚ۬— لَا تَاْخُذُهٗ سِنَةٌ وَّلَا نَوْمٌ ؕ— لَهٗ مَا فِی السَّمٰوٰتِ وَمَا فِی الْاَرْضِ ؕ— مَنْ ذَا الَّذِیْ یَشْفَعُ عِنْدَهٗۤ اِلَّا بِاِذْنِهٖ ؕ— یَعْلَمُ مَا بَیْنَ اَیْدِیْهِمْ وَمَا خَلْفَهُمْ ۚ— وَلَا یُحِیْطُوْنَ بِشَیْءٍ مِّنْ عِلْمِهٖۤ اِلَّا بِمَا شَآءَ ۚ— وَسِعَ كُرْسِیُّهُ السَّمٰوٰتِ وَالْاَرْضَ ۚ— وَلَا یَـُٔوْدُهٗ حِفْظُهُمَا ۚ— وَهُوَ الْعَلِیُّ الْعَظِیْمُ ۟", "ikhlas": "قُلْ هُوَ اللّٰهُ اَحَدٌ ۟ۚ اَللّٰهُ الصَّمَدُ ۟ۚ لَمْ یَلِدْ ۙ۬— وَلَمْ یُوْلَدْ ۟ۙ وَلَمْ یَكُنْ لَّهٗ كُفُوًا اَحَدٌ ۟۠", "falaq": "قُلْ اَعُوْذُ بِرَبِّ الْفَلَقِ ۟ۙ مِنْ شَرِّ مَا خَلَقَ ۟ۙ وَمِنْ شَرِّ غَاسِقٍ اِذَا وَقَبَ ۟ۙ وَمِنْ شَرِّ النَّفّٰثٰتِ فِی الْعُقَدِ ۟ۙ وَمِنْ شَرِّ حَاسِدٍ اِذَا حَسَدَ ۟۠", "nas": "قُلْ اَعُوْذُ بِرَبِّ النَّاسِ ۟ۙ مَلِكِ النَّاسِ ۟ۙ اِلٰهِ النَّاسِ ۟ۙ مِنْ شَرِّ الْوَسْوَاسِ ۙ۬— الْخَنَّاسِ ۟ۙ الَّذِیْ یُوَسْوِسُ فِیْ صُدُوْرِ النَّاسِ ۟ۙ مِنَ الْجِنَّةِ وَالنَّاسِ ۟۠", "sayyid": "اللّٰهُمَّ اَنْتَ رَبِّیْ لَا اِلٰهَ اِلَّا اَنْتَ، خَلَقْتَنِیْ وَاَنَا عَبْدُكَ، وَاَنَا عَلٰی عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، اَعُوْذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، اَبُوْءُ لَكَ بِنِعْمَتِكَ عَلَیَّ، وَاَبُوْءُ بِذَنْبِیْ فَاغْفِرْ لِیْ، فَاِنَّهُ لَا یَغْفِرُ الذُّنُوْبَ اِلَّا اَنْتَ", "bism": "بِسْمِ اللّٰهِ الَّذِیْ لَا یَضُرُّ مَعَ اسْمِهِ شَیْءٌ فِیْ الْاَرْضِ وَلَا فِیْ السَّمَاءِ وَهُوَ السَّمِیْعُ الْعَلِیْمُ", "radi": "رَضِیْتُ بِاللّٰهِ رَبًّا، وَبِالْاِسْلَامِ دِیْنًا، وَبِمُحَمَّدٍ ﷺ نَبِیًّا", "hasbi": "حَسْبِیَ اللّٰهُ لَا اِلٰهَ اِلَّا هُوَ، عَلَیْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِیْمِ", "subhan": "سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ", "asbahna": "اللّٰهُمَّ بِكَ اَصْبَحْنَا، وَبِكَ اَمْسَیْنَا، وَبِكَ نَحْیَا، وَبِكَ نَمُوْتُ، وَاِلَیْكَ النُّشُوْرُ", "amsayna": "اللّٰهُمَّ بِكَ اَمْسَیْنَا، وَبِكَ اَصْبَحْنَا، وَبِكَ نَحْیَا، وَبِكَ نَمُوْتُ، وَاِلَیْكَ الْمَصِیْرُ", "audhu": "اَعُوْذُ بِكَلِمَاتِ اللّٰهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ", "subhanallah": "سُبْحَانَ اللّٰهِ", "alhamd": "الْحَمْدُ لِلَّهِ", "akbar": "اللّٰهُ اَكْبَرُ", "istighfar": "اَسْتَغْفِرُ اللّٰهَ", "tahlil": "لَا اِلٰهَ اِلَّا اللّٰهُ", "salawat": "اللّٰهُمَّ صَلِّ عَلٰی مُحَمَّدٍ", "hawqala": "لَا حَوْلَ وَلَا قُوَّةَ اِلَّا بِاللّٰهِ", "talbiyah": "لَبَّیْكَ اللّٰهُمَّ لَبَّیْكَ"}}</script>
+<script>
+{
+const DB = JSON.parse(document.getElementById('data').textContent);
+const cats = DB.categories, duas = DB.duas, ZK = DB.zikr;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS = {
+  get(k, d){ try { const v = localStorage.getItem('duas.' + k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem('duas.' + k, JSON.stringify(v)); } catch(e){} }
+};
+const catName = id => (cats.find(c => c.id === id) || {}).en || '';
+
+/* Hajj in the order you'll meet them */
+const ORDER = {hajj:[47,38,45,39,23,40,41,42,43,44]};
+let lang = LS.get('lang', 'both');
+let script = LS.get('script', 'ip');
+let view = 'all';       // 'all' | category id | 'tasbeeh'
+let list = [], idx = 0;
+
+/* ---------- Arabic script ---------- */
+const arOf = d => script === 'ip' ? d.ip : d.ar;
+function setScript(s){
+  script = s; LS.set('script', s);
+  document.body.classList.toggle('ip', s === 'ip');
+  document.querySelectorAll('#script button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s));
+  if (view === 'tasbeeh') drawTas(); else if (list[idx]) refreshCard();
+}
+$('#script').onclick = e => { const b = e.target.closest('button'); if (b) setScript(b.dataset.s); };
+
+/* ---------- sidebar ---------- */
+const count = id => id === 'all' ? duas.length : duas.filter(d => d.cats[id]).length;
+function navItem(id, en, ur, cls){
+  return `<button data-v="${id}" class="${cls||''}"><span class="t">${esc(en)}${ur ? `<small>${esc(ur)}</small>` : ''}</span>${id !== 'tasbeeh' ? `<span class="c">${count(id)}</span>` : ''}</button>`;
+}
+function zItem(z){
+  const c = z.seq ? z.seq.length + ' steps' : z.t ? '×' + z.t : '';
+  return `<button data-z="${esc(z.id)}"><span class="t">${esc(z.en)}${z.ur ? `<small>${esc(z.ur)}</small>` : ''}</span><span class="c">${c}</span></button>`;
+}
+function buildNav(){
+  const t = view === 'tasbeeh';
+  $('#sideSub').textContent = t ? 'Morning, evening and everyday zikr' : 'Hidaya class duas, Hajj and travel';
+  if (t){
+    const g = ids => PRE.filter(z => ids.includes(z.id)).map(zItem).join('');
+    const every = PRE.filter(z => !['morning','evening','salah'].includes(z.id)).map(zItem).join('');
+    const cg = k => custom.filter(z => (z.g || 'mine') === k).map(zItem).join('');
+    const mine = cg('mine');
+    $('#navlist').innerHTML =
+      '<div class="lbl">Morning & evening</div>' + g(['morning','evening']) + cg('morning') +
+      '<hr><div class="lbl">After salah</div>' + g(['salah']) + cg('salah') +
+      '<hr><div class="lbl">Everyday zikr</div>' + every + cg('every') +
+      (mine ? '<hr><div class="lbl">Your zikr</div>' + mine : '');
+  } else {
+    const hajj = cats.filter(c => ['hajj','travel','masjid'].includes(c.id));
+    const rest = cats.filter(c => !['hajj','travel','masjid'].includes(c.id));
+    $('#navlist').innerHTML =
+      navItem('all', 'All duas', 'تمام دعائیں', 'hl') + '<hr>' +
+      '<div class="lbl">Hajj & travel</div>' + hajj.map(c => navItem(c.id, c.en, c.ur)).join('') +
+      '<hr><div class="lbl">Quranic duas</div>' + rest.map(c => navItem(c.id, c.en, c.ur)).join('');
+  }
+  markNav();
+}
+function markNav(){ document.querySelectorAll('#navlist button').forEach(b => b.setAttribute('aria-current', b.dataset.z ? b.dataset.z === st.z : b.dataset.v === view)); }
+let lastD = LS.get('dview', 'all');
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.m === 'tasbeeh') location.hash = 'tasbeeh';
+  else location.hash = view !== 'tasbeeh' || lastD === 'all' ? 'all' : 'cat-' + lastD; };
+const openSide = o => document.body.classList.toggle('open', o);
+$('#menuBtn').onclick = () => openSide(true);
+$('#scrim').onclick = () => openSide(false);
+$('#navlist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.z) selZ(b.dataset.z); else location.hash = b.dataset.v === 'all' ? 'all' : 'cat-' + b.dataset.v; openSide(false); };
+
+/* ---------- routing ---------- */
+function route(){
+  stopAll();
+  const h = location.hash.slice(1);
+  if (h === 'tasbeeh') view = 'tasbeeh';
+  else if (h.startsWith('cat-') && cats.some(c => c.id === h.slice(4))) view = h.slice(4);
+  else view = 'all';
+  LS.set("view", view); openSide(false);
+  if (view !== 'tasbeeh'){ lastD = view; LS.set('dview', view); }
+  buildNav();
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', (b.dataset.m === 'tasbeeh') === (view === 'tasbeeh')));
+  const t = view === 'tasbeeh';
+  $('#deck').style.display = t ? 'none' : 'flex';
+  $('#tas').style.display = t ? 'flex' : 'none';
+  $('#shufBtn').style.visibility = t ? 'hidden' : 'visible';
+  if (t){ $('#ttlEn').textContent = 'Tasbeeh'; $('#ttlUr').textContent = 'تسبیح'; drawTas(); return; }
+  const c = cats.find(c => c.id === view);
+  $('#ttlEn').textContent = c ? c.en : 'All duas';
+  $('#ttlUr').textContent = c ? c.ur : 'تمام دعائیں';
+  list = duas.filter(d => view === 'all' || d.cats[view]);
+  const ord = ORDER[view];
+  if (ord) list.sort((a, b) => (ord.indexOf(a.id) + 1 || 999) - (ord.indexOf(b.id) + 1 || 999));
+  idx = 0; render();
+}
+addEventListener('hashchange', route);
+
+/* ---------- flashcards ---------- */
+const PLAY = '<path d="M7 4l13 8-13 8z"/>', STOP = '<path d="M6 6h12v12H6z"/>';
+function arHTML(d, full){
+  if (!full) return esc(arOf(d));
+  const parts = script === 'ip' ? d.full : d.fullar;
+  return parts.map(([a, b, c]) => (a ? `<span class="dim">${esc(a)}</span> ` : '') + `<span class="hi">${esc(b)}</span>` + (c ? ` <span class="dim">${esc(c)}</span>` : '')).join(' ');
+}
+function cardHTML(d){
+  const ck = view === 'all' ? Object.keys(d.cats)[0] : view;
+  const title = d.cats[ck];
+  const en = lang !== 'ur' ? `<div class="en">${esc(d.en)}</div>` : '';
+  const ur = lang !== 'en' ? `<div class="ur">${esc(d.ur)}</div>` : '';
+  const lbl = d.au ? 'Listen' : 'Listen';
+  return `<div class="hd"><span class="chip">${esc(catName(ck))}</span><h2>${esc(title)}</h2></div>
+  <div class="bd"><div class="ar">${arHTML(d)}</div>${en}${ur}${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
+  <div class="ft"><span>${esc(d.ref)}</span><button class="say" aria-label="Recite this dua"><svg viewBox="0 0 24 24">${PLAY}</svg><span>${lbl}</span></button></div>`;
+}
+const curCard = () => $('#stage').querySelector('.card:last-child');
+function refreshCard(){ stopAll(); const c = curCard(); if (c && list[idx]) c.innerHTML = cardHTML(list[idx]); }
+function render(dir){
+  stopAll();
+  const stage = $('#stage');
+  const old = stage.querySelector('.card');
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.dataset.id = list[idx].id;
+  el.innerHTML = cardHTML(list[idx]);
+  if (old){
+    el.classList.add(dir === 'back' ? 'out-l' : 'out-r');
+    stage.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      el.classList.remove('out-l','out-r');
+      old.classList.add(dir === 'back' ? 'out-r' : 'out-l');
+      setTimeout(() => old.remove(), 300);
+    }));
+  } else stage.appendChild(el);
+  $('#count').textContent = `${idx + 1} / ${list.length}`;
+  $('#prog i').style.width = ((idx + 1) / list.length * 100) + '%';
+}
+const go = n => { if (list.length < 2) return; idx = (idx + n + list.length) % list.length; render(n < 0 ? 'back' : 'fwd'); };
+$('#next').onclick = () => go(1);
+$('#prev').onclick = () => go(-1);
+$('#shufBtn').onclick = () => {
+  for (let i = list.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  idx = 0; render('fwd');
+};
+addEventListener('keydown', e => { if (view === 'tasbeeh') return; if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+
+/* tap = next, swipe = next/back; scrolling inside a long card is left alone */
+let sx = 0, sy = 0, moved = false;
+const stage = $('#stage');
+stage.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; moved = false; });
+stage.addEventListener('pointermove', e => { if (Math.abs(e.clientX - sx) > 10 || Math.abs(e.clientY - sy) > 10) moved = true; });
+stage.addEventListener('pointerup', e => {
+  if (e.target.closest('.say')) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx < 0 ? 1 : -1);
+  else if (!moved) go(1);
+});
+
+/* ---------- recitation ----------
+   Quranic duas: Sheikh Saad al-Ghamdi, ayah by ayah (audio/SSSAAA.mp3).
+   A dua that is only part of an ayah plays the whole ayah; the dua words are
+   highlighted while it plays. Hadith duas have no recording, so they use the
+   phone's Arabic voice. */
+const player = $('#player');
+const canSay = 'speechSynthesis' in window;
+let queue = [], playingId = null, tok = 0;
+function sayUI(on, msg){
+  const c = curCard(); if (!c) return;
+  /* only touch the card whose dua is (or was) playing */
+  if (on && +c.dataset.id !== playingId) return;
+  const b = c.querySelector('.say'); if (!b) return;
+  b.querySelector('span').textContent = on ? 'Stop' : 'Listen';
+  b.querySelector('svg').innerHTML = on ? STOP : PLAY;
+  const d = list[idx]; const ar = c.querySelector('.bd .ar');
+  if (d && d.full && ar) ar.innerHTML = arHTML(d, on);
+  let p = c.querySelector('.playing');
+  if (on && msg){ if (!p){ p = document.createElement('div'); p.className = 'playing'; ar.after(p); } p.textContent = msg; }
+  else if (p) p.remove();
+}
+/* Fully unload the audio so iPhone can't resume the previous dua */
+function stopAll(){
+  tok++; queue = []; playingId = null;
+  try { player.pause(); player.removeAttribute('src'); player.load(); } catch(e){}
+  if (canSay && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+}
+function finish(t){ if (t !== tok) return; stopAll(); sayUI(false); }
+function nextTrack(t){
+  if (t !== tok) return;
+  const f = queue.shift();
+  if (!f){ finish(t); return; }
+  player.src = 'audio/' + f + '.mp3';
+  player.load();
+  player.play().catch(() => finish(t));
+}
+player.addEventListener('ended', () => nextTrack(tok));
+player.addEventListener('error', () => { if (player.getAttribute('src')) finish(tok); });
+function recite(){
+  const d = list[idx];
+  if (playingId === d.id){ stopAll(); sayUI(false); return; }
+  stopAll(); playingId = d.id; const t = tok;
+  if (d.au){
+    queue = d.au.slice();
+    sayUI(true, d.full ? 'Reciting the full ayah · the dua is highlighted' : 'Sheikh Saad al-Ghamdi');
+    nextTrack(t);
+    return;
+  }
+  if (!canSay){ playingId = null; const b = curCard().querySelector('.say span'); if (b) b.textContent = 'Not available'; return; }
+  const u = new SpeechSynthesisUtterance(d.ar.replace(/[ۖ-ۭ]/g, '').replace(/ٱ/g, 'ا').replace(/—/g, '، '));
+  u.lang = 'ar-SA'; u.rate = .8;
+  const v = speechSynthesis.getVoices().find(x => /^ar/i.test(x.lang)); if (v) u.voice = v;
+  u.onend = u.onerror = () => finish(t);
+  speechSynthesis.speak(u); sayUI(true, 'Phone voice · no recorded recitation for this hadith dua');
+}
+if (canSay) speechSynthesis.getVoices();
+stage.addEventListener('click', e => { if (e.target.closest('.say')) recite(); });
+
+function setLang(l){
+  lang = l; LS.set('lang', l);
+  document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  refreshCard();
+}
+$('#lang').onclick = e => { const b = e.target.closest('button'); if (b) setLang(b.dataset.l); };
+
+/* ---------- tasbeeh ---------- */
+const Q = {
+  kursi:{ar:ZK.kursi, en:'Ayat al-Kursi · Al-Baqarah 2:255', t:1},
+  ikhlas:{ar:ZK.ikhlas, en:'Al-Ikhlas · Surah 112', t:3},
+  falaq:{ar:ZK.falaq, en:'Al-Falaq · Surah 113', t:3},
+  nas:{ar:ZK.nas, en:'An-Nas · Surah 114', t:3},
+  sayyid:{ar:ZK.sayyid, en:'Sayyid al-Istighfar · The best way to seek forgiveness', t:1},
+  bism:{ar:ZK.bism, en:'Bismillahilladhi la yadurru · In the name of Allah, with whose name nothing on earth or in heaven can harm', t:3},
+  radi:{ar:ZK.radi, en:'Raditu billahi rabba · Pleased with Allah as Lord, Islam as religion and Muhammad ﷺ as Prophet', t:3},
+  hasbi:{ar:ZK.hasbi, en:'Hasbiyallah · Allah is enough for me; in Him I trust, Lord of the Mighty Throne', t:7},
+  subhan:{ar:ZK.subhan, en:'SubhanAllahi wa bihamdihi · Glory and praise be to Allah', t:100}
+};
+const PRE = [
+  {id:'morning', en:'Morning zikr', ur:'صبح کے اذکار', seq:[Q.kursi, Q.ikhlas, Q.falaq, Q.nas, Q.sayyid,
+    {ar:ZK.asbahna, en:'Allahumma bika asbahna · By You we reach morning and evening, live and die, and to You is the rising', t:1},
+    Q.bism, Q.radi, Q.hasbi, Q.subhan]},
+  {id:'evening', en:'Evening zikr', ur:'شام کے اذکار', seq:[Q.kursi, Q.ikhlas, Q.falaq, Q.nas, Q.sayyid,
+    {ar:ZK.amsayna, en:'Allahumma bika amsayna · By You we reach evening and morning, live and die, and to You is the return', t:1},
+    Q.bism, Q.radi, Q.hasbi,
+    {ar:ZK.audhu, en:"A'udhu bikalimatillah · Refuge in Allah's perfect words from the evil of what He created", t:3},
+    Q.subhan]},
+  {id:'salah', en:'After salah (33·33·34)', seq:[
+    {ar:ZK.subhanallah, en:'SubhanAllah · Glory be to Allah', t:33},
+    {ar:ZK.alhamd, en:'Alhamdulillah · All praise is for Allah', t:33},
+    {ar:ZK.akbar, en:'Allahu Akbar · Allah is the Greatest', t:34}]},
+  {id:'istighfar', en:'Astaghfirullah', ar:ZK.istighfar, sub:'I seek forgiveness from Allah', t:100},
+  {id:'subhan', en:'SubhanAllahi wa bihamdihi', ar:ZK.subhan, sub:'Glory and praise be to Allah', t:100},
+  {id:'tahlil', en:'La ilaha illallah', ar:ZK.tahlil, sub:'There is no god but Allah', t:100},
+  {id:'salawat', en:'Salawat', ar:ZK.salawat, sub:'O Allah, send blessings on Muhammad ﷺ', t:100},
+  {id:'hawqala', en:'La hawla wa la quwwata', ar:ZK.hawqala, sub:'No power or might except with Allah', t:100},
+  {id:'talbiyah', en:'Talbiyah', ar:ZK.talbiyah, sub:'Here I am, O Allah, here I am', t:0},
+];
+let custom = LS.get('custom', []);
+let st = LS.get('tas', {z:'salah', n:0, step:0});
+let log = LS.get('log', {});   // { 'YYYY-MM-DD': { zikrName: count } }
+const allZ = () => PRE.concat(custom);
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); };
+function cur(){
+  const z = allZ().find(z => z.id === st.z) || PRE[0];
+  if (z.seq){ const s = z.seq[Math.min(st.step, z.seq.length - 1)]; return {z, ar:s.ar, sub:s.en, t:s.t, label:s.en.split(' · ')[0]}; }
+  return {z, ar:z.ar || '', sub:z.ar ? z.sub : '', t:z.t, label:z.en};
+}
+function drawTas(){
+  /* shortcuts: main categories only; everything else lives in the menu */
+  const MAIN = ['morning','evening','salah'];
+  const curZ = allZ().find(z => z.id === st.z);
+  const other = curZ && !MAIN.includes(curZ.id);
+  $('#presets').innerHTML = PRE.filter(z => MAIN.includes(z.id)).map(z => `<button data-z="${esc(z.id)}" aria-pressed="${z.id === st.z}">${esc(z.en)}</button>`).join('') +
+    `<button data-more="1" aria-pressed="${!!other}">${other ? esc(curZ.en) + ' ▾' : 'More zikr ▾'}</button>`;
+  const c = cur();
+  $('#zname').firstElementChild.textContent = c.ar || c.label;
+  $('#zname').firstElementChild.classList.toggle('long', (c.ar || '').length > 70);
+  $('#zname').lastElementChild.textContent = c.ar ? c.sub : '';
+  $('#seq').textContent = c.z.seq ? `Step ${st.step + 1} of ${c.z.seq.length}` : '';
+  $('#n').textContent = st.n;
+  $('#of').textContent = c.t ? `of ${c.t}` : 'no target';
+  const p = c.t ? Math.min(st.n / c.t, 1) : 0;
+  $('#ring').setAttribute('stroke-dashoffset', 295.3 * (1 - p));
+  $('#tap').classList.toggle('done', !!c.t && st.n >= c.t);
+  drawStats();
+}
+function drawStats(){
+  const t = log[today()] || {};
+  $('#today').textContent = Object.values(t).reduce((a, b) => a + b, 0);
+  const days = [];
+  for (let i = 6; i >= 0; i--){ const d = new Date(); d.setDate(d.getDate() - i);
+    const k = d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    days.push({k, l: i === 0 ? 'Today' : d.toLocaleDateString('en', {weekday:'short'}), v: Object.values(log[k] || {}).reduce((a, b) => a + b, 0)}); }
+  const mx = Math.max(1, ...days.map(d => d.v));
+  $('#week').innerHTML = days.map(d => `<div class="bar"><span>${d.l}</span><span><i style="width:${d.v / mx * 100}%"></i></span><em>${d.v}</em></div>`).join('');
+  $('#zlist').innerHTML = Object.entries(t).map(([k, v]) => `<div><span>${esc(k)}</span><b>${v}</b></div>`).join('');
+}
+let ac;
+function chime(){
+  try { navigator.vibrate && navigator.vibrate([60, 40, 60]); } catch(e){}
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = 880; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(.0001, ac.currentTime); g.gain.exponentialRampToValueAtTime(.25, ac.currentTime + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + .5); o.start(); o.stop(ac.currentTime + .55);
+  } catch(e){}
+}
+function save(){ LS.set('tas', st); LS.set('log', log); }
+function bump(by){
+  const c = cur(), k = today();
+  if (by < 0 && st.n === 0) return;
+  log[k] = log[k] || {}; log[k][c.label] = Math.max(0, (log[k][c.label] || 0) + by);
+  st.n += by;
+  if (by > 0 && c.t && st.n === c.t){
+    chime();
+    if (c.z.seq && st.step < c.z.seq.length - 1){ setTimeout(() => { st.step++; st.n = 0; save(); drawTas(); }, 700); }
+  }
+  save(); drawTas();
+}
+$('#tap').onclick = () => bump(1);
+$('#undo').onclick = () => bump(-1);
+$('#reset').onclick = () => { st.n = 0; st.step = 0; save(); drawTas(); };
+function selZ(id){ st = {z:id, n:0, step:0}; save(); drawTas(); markNav(); }
+$('#presets').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.more) openSide(true); else selZ(b.dataset.z); };
+$('#addz').onclick = () => { $('#zn').value = ''; $('#zt').value = 100; $('#zg').value = 'mine'; $('#dlg').showModal(); };
+$('#zc').onclick = () => $('#dlg').close();
+$('#zform').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#zn').value.trim(); if (!name) return;
+  const z = {id: 'c' + Date.now(), en: name, t: Math.max(0, parseInt($('#zt').value, 10) || 0), g: $('#zg').value};
+  custom.push(z); LS.set('custom', custom);
+  $('#dlg').close(); buildNav(); selZ(z.id);
+});
+
+/* ---------- fit the visible screen ---------- */
+const vv = window.visualViewport;
+function fit(){ const h = vv ? vv.height : innerHeight; $('#app').style.height = h + 'px'; $('#app').style.bottom = 'auto'; scrollTo(0, 0); }
+if (vv){ vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
+addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 300));
+fit();
+
+/* ---------- start ---------- */
+buildNav();
+document.body.classList.toggle('ip', script === 'ip');
+document.querySelectorAll('#script button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === script));
+document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
+if (!location.hash){ const v = LS.get('view', 'all'); history.replaceState(null, '', '#' + (v === 'all' ? 'all' : v === 'tasbeeh' ? 'tasbeeh' : 'cat-' + v)); }
+route();
+}
+</script>
+<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
+</body>
+</html>
