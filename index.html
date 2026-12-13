@@ -694,7 +694,6 @@ function bump(by){
   if (st.fin) return;
   if (by > 0 && c.t && st.n >= c.t) return;
   if (by < 0 && st.n === 0) return;
-<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
   log[k] = log[k] || {}; log[k][c.label] = Math.max(0, (log[k][c.label] || 0) + by);
   st.n += by;
   if (by > 0 && c.t && st.n === c.t){
@@ -741,5 +740,6 @@ if (!location.hash){ const v = LS.get('view', 'all'); history.replaceState(null,
 route();
 }
 </script>
+<script>if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('sw.js').catch(() => {});</script>
 </body>
 </html>
