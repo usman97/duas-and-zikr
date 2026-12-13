@@ -1,7 +1,7 @@
 {
   "name": "Duas and Zikr",
   "short_name": "Duas",
-  "start_url": "./#all",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f3d2e",

@@ -1162,7 +1162,9 @@ fit();
 buildNav();
 document.body.classList.toggle('ip', script === 'ip');
 try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch(e){}
-if (!location.hash) history.replaceState(null, '', '#home');
+/* a fresh launch from the home-screen icon always starts on Home; a reload (e.g. after an update) keeps the current screen */
+let fresh = true; try { fresh = !sessionStorage.getItem('duas.open'); sessionStorage.setItem('duas.open', '1'); } catch(e){}
+if (!location.hash || (fresh && standalone)) history.replaceState(null, '', '#home');
 route();
 }
 </script>
