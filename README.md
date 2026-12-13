@@ -10,6 +10,12 @@ A phone-friendly dua flashcard app with a tasbeeh counter, built for daily use a
 - **Arabic, English and Urdu.** Arabic in Indo-Pak (Pakistani) or Madani script; English, Urdu or both translations.
 - **Listen.** Quranic duas are recited by your choice of Sheikh Abdur-Rahman as-Sudais, Sheikh Mishary Alafasy or Sheikh Saud ash-Shuraym. Duas that are part of an ayah are trimmed to the dua words only. Each word is highlighted as it is recited. Hadith duas use the phone's built-in Arabic voice.
 - **Tap a word.** Tap any word of a Quranic dua to hear it and see its English meaning and transliteration.
+- **Home screen.** Today's morning and evening zikr status, streak, a Continue button and large tiles for every feature.
+- **Guides.** Step-by-step Hajj and Umrah guide for Umrah only, Tamattuʿ, Qiran and Ifrad, with the duas for each step, notes where scholars differ, and tick-off progress. Also Salat al-Istikhara (Bukhari 1166) and Salat al-Hajat (Tirmidhi 479, with a note on its weak chain).
+- **Tawaf and Saʿi counter.** A large one-hand tap counter for 7 rounds or laps, with the duas for each.
+- **My Arafah list.** Prepare duas and names of people to pray for, and tick them off on the day.
+- **Favourites, memorize mode and text size.** Star any dua, hide translations to test yourself, repeat Listen 1–10 times, and choose Normal, Large or Extra large text.
+- **Backup.** Save everything to a file and restore it on a new phone.
 - **Tasbeeh counter.** Morning and evening zikr, after-salah 33·33·34, everyday zikr and custom zikr, with targets, a completion screen, daily ✓ marks, a streak and 7-day totals. Every zikr has a Listen button: Ayat al-Kursi, Al-Ikhlas, Al-Falaq and An-Nas play the chosen reciter, and the rest use the phone's Arabic voice.
 - **Private and offline.** No account, no tracking, no server. Settings and counts are stored only on your phone (browser storage).
 
