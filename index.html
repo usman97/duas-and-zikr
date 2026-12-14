@@ -269,6 +269,34 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .gsay svg{width:14px;height:14px;fill:currentColor}
 .tool{margin-top:10px;width:100%;min-height:48px;border-radius:12px;background:#0f3d2e;color:#f5efe0;font-weight:600;font-size:calc(15px*var(--k))}
 .gend{text-align:center;padding:16px 8px 8px;font-size:calc(15px*var(--k));opacity:.85}
+/* added duas, pictures and the add form */
+.uimg{position:relative;align-self:stretch;margin:2px 0 6px}
+.uimg img{display:block;width:100%;max-height:48vh;object-fit:contain;border-radius:12px;background:var(--w14)}
+.card .uimg img{max-height:40vh}
+.enl{position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;background:#000a;color:#fff;font-size:18px}
+.card .ued{min-height:36px;padding:0 12px;border-radius:20px;border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--mute);flex:none}
+#viewer{position:fixed;inset:0;z-index:60;background:#000;display:flex}
+#viewer[hidden]{display:none}
+#viewer .vsc{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 56px) 0 env(safe-area-inset-bottom)}
+#viewer .vsc img{max-width:100%}
+#viewer .vsc.z img{max-width:none;width:200%}
+#viewer .vx{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;width:46px;height:46px;border-radius:50%;background:var(--w33);color:#fff;font-size:20px;z-index:2}
+.fld label{display:block;margin-top:12px;font-size:calc(14px*var(--k));font-weight:600}
+.sg h3 small,.fld small{font-weight:400;opacity:.65}
+.fld input,.fld select,#pg textarea{display:block;width:100%;margin-top:6px;font:calc(16px*var(--k)) Figtree,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--w33);background:var(--w10);color:inherit;min-height:48px}
+#pg textarea{min-height:84px;resize:vertical}
+#fAr{font-family:IndoPak,'Noto Naskh Arabic',serif;font-size:calc(22px*var(--k));line-height:2}
+.fld select{appearance:auto}
+.fld .seg{margin-bottom:6px}
+.ferr{color:#e07b6a;font-weight:600;min-height:1em;margin:6px 2px}
+.hbtn.addb{margin-top:14px;border:1.5px dashed var(--gold);color:var(--gt);background:transparent}
+#pg .hbtn.addb{margin:0 0 12px}
+.hbtn.del2{margin-top:10px;background:transparent;color:#e07b6a;border:1px solid #e07b6a66}
+.addnav{display:block;width:100%;text-align:left;padding:12px 16px;font-weight:600;color:var(--gt)}
+.alist .lar{display:block;font-family:IndoPak,'Noto Naskh Arabic',serif;font-size:calc(20px*var(--k));line-height:2;direction:rtl;text-align:right;text-decoration:none}
+.alist .len{display:block;font-size:calc(13px*var(--k));opacity:.75}
+.alist .lth{flex:none;width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--w14)}
+.alist .led{flex:none;width:40px;height:40px;border-radius:50%;opacity:.7;font-size:17px}
 /* tawaf & sa'i */
 #tbig{width:100%;min-height:min(46vh,380px);border-radius:28px;background:radial-gradient(circle at 35% 25%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 var(--w1c),0 14px 30px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:12px 0 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:16px}
 #tbig:active{transform:scale(.985)}
@@ -297,6 +325,8 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 <section id="hm" class="page"></section>
 <section id="set" class="page"></section>
 <section id="pg" class="page"></section>
+<div id="viewer" hidden><button class="vx" aria-label="Close">✕</button><div class="vsc"><img alt="Dua screenshot"></div></div>
+<input type="file" id="ufile" accept="image/*" hidden>
 <input type="file" id="rfile" accept="application/json,.json" hidden>
 <style>
 #tabs{flex:none;position:sticky;bottom:0;z-index:2;background:var(--bar);display:flex;border-top:1px solid var(--w1a);padding-bottom:max(env(safe-area-inset-bottom) - 10px,0px)}
@@ -428,11 +458,12 @@ function buildNav(){
       (mine ? '<hr><div class="lbl">Your zikr</div>' + mine : '');
   } else {
     const hajj = cats.filter(c => ['hajj','travel','masjid'].includes(c.id));
-    const rest = cats.filter(c => !['hajj','travel','masjid','nafl'].includes(c.id));
+    const rest = cats.filter(c => !c.user && !['hajj','travel','masjid','nafl'].includes(c.id));
     $('#navlist').innerHTML =
-      navItem('all', 'All duas', 'تمام دعائیں', 'hl') + navItem('fav', '★ Favourites', 'پسندیدہ') + '<hr>' +
+      navItem('all', 'All duas', 'تمام دعائیں', 'hl') + navItem('fav', '★ Favourites', 'پسندیدہ') + '<button class="addnav" data-add="deck">＋ Add a dua</button><hr>' +
       '<div class="lbl">Hajj & travel</div>' + hajj.map(c => navItem(c.id, c.en, c.ur)).join('') +
       '<hr><div class="lbl">Special prayers</div>' + navItem('nafl', 'Istikhara & Hajat', 'استخارہ و حاجت') +
+      (cats.some(c => c.user) ? '<hr><div class="lbl">My categories</div>' + cats.filter(c => c.user).map(c => navItem(c.id, c.en, c.ur)).join('') : '') +
       '<hr><div class="lbl">Quranic duas</div>' + rest.map(c => navItem(c.id, c.en, c.ur)).join('');
   }
   markNav();
@@ -448,11 +479,11 @@ $('#backBtn').onclick = () => { if (navN > 0) history.back(); else location.hash
 const openSide = o => document.body.classList.toggle('open', o);
 $('#menuBtn').onclick = () => openSide(true);
 $('#scrim').onclick = () => openSide(false);
-$('#navlist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.z) selZ(b.dataset.z); else location.hash = b.dataset.v === 'all' || b.dataset.v === 'fav' ? b.dataset.v : 'cat-' + b.dataset.v; openSide(false); };
+$('#navlist').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.add){ addPreset = 'deck'; openSide(false); location.hash = 'add'; return; } if (b.dataset.z) selZ(b.dataset.z); else location.hash = b.dataset.v === 'all' || b.dataset.v === 'fav' ? b.dataset.v : 'cat-' + b.dataset.v; openSide(false); };
 
 /* ---------- routing ---------- */
 const TITLES = {home:['Duas & Zikr','دعائیں اور اذکار'], settings:['Settings','ترتیبات'], tasbeeh:['Tasbeeh','تسبیح'],
-  tawaf:['Tawaf & Saʿi counter','طواف اور سعی'], arafah:['My Arafah list','عرفات کی فہرست'], all:['All duas','تمام دعائیں'], fav:['Favourites','پسندیدہ']};
+  tawaf:['Tawaf & Saʿi counter','طواف اور سعی'], arafah:['My Dua List','میری دعاؤں کی فہرست'], add:['Add a dua','دعا شامل کریں'], edit:['Edit dua','دعا میں ترمیم'], all:['All duas','تمام دعائیں'], fav:['Favourites','پسندیدہ']};
 let wl = null;
 function route(){
   stopAll(); clearWord();
@@ -460,6 +491,7 @@ function route(){
   let v = 'home';
   if (['home','settings','tasbeeh','tawaf','arafah','all','fav'].includes(hs)) v = hs;
   else if (hs.startsWith('guide-') && GD[hs.slice(6)]) v = hs;
+  else if (hs === 'add' || /^edit-\d+$/.test(hs)) v = hs;
   else if (hs.startsWith('cat-') && cats.some(c => c.id === hs.slice(4))) v = hs.slice(4);
   view = v; openSide(false);
   const deck = isDeck(), t = v === 'tasbeeh';
@@ -479,10 +511,10 @@ function route(){
   $('#shufBtn').style.visibility = deck ? 'visible' : 'hidden';
   $('#shufBtn').hidden = true; $('#themeBtn').hidden = false;
   const c = cats.find(c => c.id === v), g = v.startsWith('guide-') ? GD[v.slice(6)] : null;
-  const tt = c ? [c.en, c.ur] : g ? [g.en, g.ur] : TITLES[v];
+  const tt = c ? [c.en, c.ur || ''] : g ? [g.en, g.ur] : TITLES[v] || TITLES.edit;
   $('#ttlEn').textContent = tt[0]; $('#ttlUr').textContent = tt[1];
   if (wl && v !== 'tawaf'){ try { wl.release(); } catch(e){} wl = null; }
-  if (v !== 'home' && v !== 'settings' && !t) LS.set('last', {h: hs, en: tt[0]});
+  if (v !== 'home' && v !== 'settings' && !t && v !== 'add' && !v.startsWith('edit-')) LS.set('last', {h: hs, en: tt[0]});
   if (!deck){ drawView(); if (pg || v === 'home' || v === 'settings') $(pg ? '#pg' : v === 'home' ? '#hm' : '#set').scrollTop = 0; if (v.startsWith('guide-')) jumpToNext(); return; }
   list = v === 'fav' ? favs.map(id => duas.find(d => d.id === id)).filter(Boolean) : duas.filter(d => v === 'all' || d.cats[v]);
   const ord = ORDER[v];
@@ -499,6 +531,7 @@ function drawView(){
   else if (view === 'tawaf') drawTawaf();
   else if (view === 'arafah') drawArafah();
   else if (view.startsWith('guide-')) drawGuide(view.slice(6));
+  else if (view === 'add' || view.startsWith('edit-')) drawAdd();
 }
 addEventListener('hashchange', () => { navN++; route(); });
 
@@ -521,16 +554,18 @@ function arHTML(d, full){
 function cardHTML(d){
   const ck = view === 'all' || view === 'fav' ? Object.keys(d.cats)[0] : view;
   const title = d.cats[ck];
-  const en = lang !== 'ur' ? `<div class="en">${esc(d.en)}</div>` : '';
-  const ur = lang !== 'en' ? `<div class="ur">${esc(d.ur)}</div>` : '';
+  const en = lang !== 'ur' && d.en ? `<div class="en">${esc(d.en)}</div>` : '';
+  const ur = lang !== 'en' && d.ur ? `<div class="ur">${esc(d.ur)}</div>` : '';
+  const pic = d.img ? `<div class="uimg"><img data-img="${esc(d.img)}" alt="Dua screenshot"><button class="enl" aria-label="Enlarge picture">⤢</button></div>` : '';
+  const canPlay = d.au || (d.ar && canSay);
   const rv = mem && shown !== d.id ? `<button class="reveal" aria-label="Show this dua"><svg viewBox="0 0 24 24">${EYE}</svg>Show dua</button>` : '';
   const lbl = d.au ? 'Listen' : 'Listen';
   return `<div class="hd"><span class="chip">${esc(catName(ck))}</span><h2>${esc(title)}</h2><button class="fav" aria-pressed="${favs.includes(d.id)}" aria-label="Favourite"><svg viewBox="0 0 24 24">${STAR}</svg></button></div>
-  <div class="bd${rv ? ' masked' : ''}"><div class="ar">${arHTML(d)}</div>${en}${ur}${rv}${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
-  <div class="ft"><span>${esc(d.ref)}</span><button class="rep" aria-label="Times to repeat">${reps}×</button><button class="say" aria-label="Recite this dua"><svg viewBox="0 0 24 24">${PLAY}</svg><span>${lbl}</span></button></div>`;
+  <div class="bd${rv ? ' masked' : ''}">${pic}${d.ar ? `<div class="ar">${arHTML(d)}</div>` : ''}${en}${ur}${rv}${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
+  <div class="ft"><span>${esc(d.ref)}</span>${d.user ? '<button class="ued" aria-label="Edit this dua">Edit</button>' : ''}${canPlay ? `<button class="rep" aria-label="Times to repeat">${reps}×</button><button class="say" aria-label="Recite this dua"><svg viewBox="0 0 24 24">${PLAY}</svg><span>${lbl}</span></button>` : ''}</div>`;
 }
 const curCard = () => $('#stage').querySelector('.card:last-child');
-function refreshCard(){ stopAll(); const c = curCard(); if (c && list[idx]) c.innerHTML = cardHTML(list[idx]); }
+function refreshCard(){ stopAll(); const c = curCard(); if (c && list[idx]){ c.innerHTML = cardHTML(list[idx]); hydrate(c); } }
 function render(dir){
   stopAll(); clearWord(); shown = null;
   const stage = $('#stage');
@@ -543,7 +578,7 @@ function render(dir){
   const el = document.createElement('article');
   el.className = 'card';
   el.dataset.id = list[idx].id;
-  el.innerHTML = cardHTML(list[idx]);
+  el.innerHTML = cardHTML(list[idx]); hydrate(el);
   if (old){
     el.classList.add(dir === 'back' ? 'out-l' : 'out-r');
     stage.appendChild(el);
@@ -687,6 +722,8 @@ stage.addEventListener('click', e => {
   const f = e.target.closest('.fav');
   if (f){ const id = +f.closest('.card').dataset.id; favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id); LS.set('favs', favs); f.setAttribute('aria-pressed', favs.includes(id)); buildNav(); }
   if (e.target.closest('.rep')) cycleReps();
+  if (e.target.closest('.enl')){ const im = e.target.closest('.card').querySelector('.uimg img'); openViewer(im && im.src); }
+  if (e.target.closest('.ued')){ location.hash = 'edit-' + list[idx].id; return; }
   const rv = e.target.closest('.reveal');
   if (rv){ shown = list[idx].id; rv.closest('.bd').classList.remove('masked'); rv.remove(); }
   const w = e.target.closest('.w'); if (w) playWord(w);
@@ -986,7 +1023,7 @@ function drawHome(){
     ['guide-istikhara', 'Istikhara', 'استخارہ', IC.compass, 'Steps & dua'],
     ['guide-hajat', 'Salat al-Hajat', 'نمازِ حاجت', IC.heart, 'Steps & dua'],
     ['fav', 'Favourites', 'پسندیدہ', IC.star, favs.length ? favs.length + ' saved' : 'Tap ☆ on a dua'],
-    ['arafah', 'My Arafah list', 'عرفات کی فہرست', IC.list, arl.length ? arl.length + ' on the list' : 'Prepare your duas'],
+    ['arafah', 'My Dua List', 'میری دعاؤں کی فہرست', IC.list, arl.length ? arl.length + ' on the list' : 'Your own duas'],
   ];
   $('#hm').innerHTML = `<div class="hcard">
       <div class="hi">Assalamu alaikum</div>
@@ -999,11 +1036,13 @@ function drawHome(){
       ${sug ? `<button class="hbtn pri" data-z="${sug[0]}">${sug[1]}</button>` : ''}
       ${last ? `<button class="hbtn sec" data-h="${esc(last.h)}"><span>Continue · ${esc(last.en)}</span>›</button>` : ''}
     </div>
-    <div class="tiles">${tiles.map(([hh, en, ur, ic, sub]) => `<button class="tile" data-h="${hh}"><svg viewBox="0 0 24 24">${ic}</svg><b>${en}</b><span class="ur">${ur}</span><small>${esc(sub)}</small></button>`).join('')}</div>`;
+    <div class="tiles">${tiles.map(([hh, en, ur, ic, sub]) => `<button class="tile" data-h="${hh}"><svg viewBox="0 0 24 24">${ic}</svg><b>${en}</b><span class="ur">${ur}</span><small>${esc(sub)}</small></button>`).join('')}</div>
+    <button class="hbtn addb" data-add="deck">＋ Add a dua</button>`;
 }
 $('#hm').onclick = e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.z){ selZ(b.dataset.z); location.hash = 'tasbeeh'; }
+  else if (b.dataset.add){ addPreset = b.dataset.add; location.hash = 'add'; }
   else if (b.dataset.h) location.hash = b.dataset.h;
 };
 
@@ -1025,7 +1064,7 @@ function drawSet(){
     <div class="sg"><h3>Listen repeats</h3>${seg('rep', REPS.map(r => [r, r + '×']), reps)}
       <p>For memorizing: Listen plays each dua this many times.</p></div>
     <div class="sg"><h3>Backup</h3><div class="btns"><button class="pri" data-a="backup">Save backup</button><button data-a="restore">Restore</button></div>
-      <p>Saves your counts, streaks, favourites, custom zikr, Hajj progress and Arafah list to a file. Keep it in Files or iCloud Drive, and restore it on a new phone.${lb ? ' Last backup: ' + esc(lb) + '.' : ''}</p></div>
+      <p>Saves your counts, streaks, favourites, custom zikr, Hajj progress, My Dua List and the duas you added (with screenshots) to a file. Keep it in Files or iCloud Drive, and restore it on a new phone.${lb ? ' Last backup: ' + esc(lb) + '.' : ''}</p></div>
     <div class="sg"><h3>About</h3><p>${esc(screenInfo())}</p><p>Everything is stored on this phone only. Quran text: Tanzil and QuranWBW (Indo-Pak). Recitations and word timings: Quran.com. Hadith references are shown on each dua.</p></div>`;
   drawRecs();
 }
@@ -1049,11 +1088,12 @@ function screenInfo(){
   const m = /OS (\d+)_(\d+)(?:_(\d+))?/.exec(navigator.userAgent), [it, ib] = insets();
   return `Screen check: iOS ${m ? m.slice(1).filter(Boolean).join('.') : '–'} · ${standalone ? 'home-screen app' : 'browser'} · screen ${screen.width}×${screen.height} · app area ${innerWidth}×${innerHeight} · insets ${Math.round(it)}/${Math.round(ib)}${document.body.classList.contains('iosgap') ? ' · iOS fix on' : ''}`;
 }
-function backup(){
+async function backup(){
   LS.set('lastBackup', today());
+  const images = await IDB.all();
   const data = {};
   for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('duas.')) data[k] = localStorage.getItem(k); }
-  const txt = JSON.stringify({app: 'duas-and-zikr', v: 1, at: new Date().toISOString(), data});
+  const txt = JSON.stringify({app: 'duas-and-zikr', v: 2, at: new Date().toISOString(), data, images});
   const name = 'duas-backup-' + today() + '.json';
   if (dlNS){ dlNS.save({filename: name, data: txt}).catch(err => { if (err && err.code !== 'declined') alert('The backup could not be saved here. Open the app from your home screen and try again.'); }); drawSet(); return; }
   let file = null; try { file = new File([txt], name, {type: 'application/json'}); } catch(e){}
@@ -1069,6 +1109,7 @@ $('#rfile').onchange = async e => {
   const old = []; for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('duas.')) old.push(k); }
   old.forEach(k => localStorage.removeItem(k));
   Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith('duas.')) localStorage.setItem(k, v); });
+  if (j.images) await Promise.all(Object.entries(j.images).map(([k, v]) => v && IDB.put(k, v)));
   location.hash = 'home'; location.reload();
 };
 
@@ -1086,7 +1127,7 @@ function sayBlock(s, key){
   return `<div class="gs"><div class="ar">${esc(script === 'ip' ? s.ip : s.ar)}</div><div class="tr">${esc(s.tr)}</div><div class="en">${esc(s.en)}</div>
     <div class="gf"><span></span><button class="gsay" data-k="${key}" data-t="${esc(s.ar)}"><svg viewBox="0 0 24 24">${PLAY}</svg><span>Listen</span></button></div></div>`;
 }
-const TOOL = {tawaf: ['tawaf:tawaf', 'Open the Tawaf counter'], sai: ['tawaf:sai', 'Open the Saʿi counter'], arafah: ['arafah', 'Open my Arafah list']};
+const TOOL = {tawaf: ['tawaf:tawaf', 'Open the Tawaf counter'], sai: ['tawaf:sai', 'Open the Saʿi counter'], arafah: ['arafah', 'Open My Dua List']};
 function drawGuide(gid){
   const g = GD[gid], ty = gid === 'hajj' ? LS.get('htype', null) : null;
   let o = '';
@@ -1122,9 +1163,11 @@ function jumpToNext(){
   if (nx) requestAnimationFrame(() => { p.scrollTop = nx.offsetTop - p.offsetTop - 70; });
 }
 $('#pg').onclick = e => {
+  const th = e.target.closest('img.lth, .uimg img'); if (th){ openViewer(th.src); return; }
   const b = e.target.closest('button'); if (!b) return;
   if (view === 'tawaf') return tawafClick(b);
   if (view === 'arafah') return arafahClick(b);
+  if (view === 'add' || view.startsWith('edit-')) return addClick(b);
   const gid = view.slice(6);
   if (b.dataset.ty){ stopAll(); LS.set('htype', b.dataset.ty); drawGuide(gid); return; }
   if (b.classList.contains('ck')){
@@ -1176,20 +1219,25 @@ function drawArafah(){
   const sec = (k, title, ph) => {
     const items = arl.filter(x => x.k === k);
     return `<div class="sg"><h3>${title} <span style="opacity:.6;font-weight:400">${items.length ? `· ${items.filter(x => x.c).length} of ${items.length} done` : ''}</span></h3>
-      <ul class="alist">${items.map(x => `<li class="${x.c ? 'c' : ''}" data-id="${x.id}"><button class="ack" aria-label="Mark done">${x.c ? '✓' : ''}</button><span>${esc(x.t)}</span><button class="del" aria-label="Remove">✕</button></li>`).join('')}</ul>
+      <ul class="alist">${items.map(x => `<li class="${x.c ? 'c' : ''}" data-id="${x.id}"><button class="ack" aria-label="Mark done">${x.c ? '✓' : ''}</button><span>${esc(x.t)}${x.ar ? `<span class="lar">${esc(x.ar)}</span>` : ''}${x.en ? `<span class="len">${esc(x.en)}</span>` : ''}</span>${x.img ? `<img class="lth" data-img="${esc(x.img)}" alt="Screenshot">` : ''}${x.img || x.ar || x.en ? '<button class="led" aria-label="Edit">✎</button>' : ''}<button class="del" aria-label="Remove">✕</button></li>`).join('')}</ul>
       <form class="aform" data-k="${k}"><input placeholder="${ph}" maxlength="200" enterkeyhint="done"><button>Add</button></form></div>`;
   };
-  $('#pg').innerHTML = `<p class="gintro">Write your duas and the names of people who asked you to pray for them, before the day. On the Day of Arafah, go through the list and tick each one.</p>
+  $('#pg').innerHTML = `<p class="gintro">Your personal duas, and the names of people who asked you to pray for them. Tick each one after you make the dua, any day. Especially useful on the Day of Arafah.</p>
+    <button class="hbtn addb" data-add="list">＋ Add a dua from a screenshot or Arabic text</button>
     ${sec('d', 'My duas', 'e.g. Forgiveness for my parents')}
     ${sec('n', 'People to pray for', 'e.g. Uncle Tariq: good health')}
     ${arl.some(x => x.c) ? '<div class="row"><button data-a="untick">Untick all</button></div>' : ''}
+    <div class="phase">For the Day of Arafah</div>
     ${duaBlock(43, 'ar:43')}`;
+  hydrate($('#pg'));
 }
 function arafahClick(b){
   const li = b.closest('li'), id = li && +li.dataset.id;
   if (b.classList.contains('ack')){ arl = arl.map(x => x.id === id ? {...x, c: !x.c} : x); }
-  else if (b.classList.contains('del')){ const it = arl.find(x => x.id === id); if (!confirm(`Remove “${it.t}”?`)) return; arl = arl.filter(x => x.id !== id); }
+  else if (b.classList.contains('del')){ const it = arl.find(x => x.id === id); if (!confirm(`Remove “${it.t}”?`)) return; arl = arl.filter(x => x.id !== id); if (it.img) IDB.del(it.img); }
   else if (b.dataset.a === 'untick'){ arl = arl.map(x => ({...x, c: false})); }
+  else if (b.dataset.add){ addPreset = b.dataset.add; location.hash = 'add'; return; }
+  else if (b.classList.contains('led')){ location.hash = 'edit-' + id; return; }
   else if (b.classList.contains('gsay')) return guideSay(b);
   else return;
   LS.set('arafah', arl); drawArafah();
@@ -1201,6 +1249,128 @@ $('#pg').addEventListener('submit', e => {
   const inp = $(`#pg .aform[data-k="${f.dataset.k}"] input`); if (inp) inp.focus();
 });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && view === 'tawaf' && !wl) drawTawaf(); if (document.visibilityState === 'visible' && view === 'home') drawHome(); });
+
+/* ---------- duas and categories the user adds (text and/or screenshot) ---------- */
+const NB_C = cats.length, NB_D = duas.length;
+function mergeUser(){
+  cats.splice(NB_C); duas.splice(NB_D);
+  LS.get('ucats', []).forEach(c => cats.push({id: c.id, en: c.en, ur: c.ur || '', user: true}));
+  LS.get('udua', []).forEach(d => duas.push({id: d.id, cats: {[d.cat]: d.title}, ar: d.ar || '', ip: d.ar || '', en: d.en || '', ur: d.ur || '', ref: d.ref || 'Added by you', img: d.img || null, user: true}));
+}
+mergeUser();
+/* screenshots live in IndexedDB (too big for localStorage) */
+const IDB = (() => {
+  let p = null; const mem = new Map();
+  const open = () => p || (p = new Promise((res, rej) => {
+    try { const r = indexedDB.open('duas-img', 1); r.onupgradeneeded = () => r.result.createObjectStore('img'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); }
+  }));
+  const tx = (mode, f) => open().then(db => new Promise((res, rej) => { const t = db.transaction('img', mode), q = f(t.objectStore('img')); t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }));
+  return {
+    put: (k, v) => { mem.set(k, v); return tx('readwrite', s => s.put(v, k)).catch(() => {}); },
+    get: k => mem.has(k) ? Promise.resolve(mem.get(k)) : tx('readonly', s => s.get(k)).then(v => { if (v) mem.set(k, v); return v; }).catch(() => null),
+    del: k => { mem.delete(k); return tx('readwrite', s => s.delete(k)).catch(() => {}); },
+    all: () => tx('readonly', s => s.getAllKeys()).then(keys => Promise.all((keys || []).map(k => IDB.get(k).then(v => [k, v])))).then(Object.fromEntries).catch(() => Object.fromEntries(mem))
+  };
+})();
+function hydrate(root){ (root || document).querySelectorAll('img[data-img]').forEach(im => { if (!im.src) IDB.get(im.dataset.img).then(v => { if (v) im.src = v; }); }); }
+function shrink(file){
+  return new Promise((res, rej) => {
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => { const s = Math.min(1, 1200 / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL('image/jpeg', .85)); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('image')); };
+    im.src = u;
+  });
+}
+/* full-screen picture viewer (pinch to zoom, tap to zoom 2×) */
+function openViewer(src){ if (!src) return; const v = $('#viewer'); v.querySelector('img').src = src; v.querySelector('.vsc').classList.remove('z'); v.hidden = false; }
+$('#viewer').onclick = e => { if (e.target.closest('.vx')) $('#viewer').hidden = true; else if (e.target.tagName === 'IMG') e.target.parentNode.classList.toggle('z'); };
+
+/* ---------- add / edit a dua ---------- */
+let addPreset = 'deck', af = null;
+function findUser(id){
+  const d = LS.get('udua', []).find(x => x.id === id); if (d) return {...d, dest: 'deck'};
+  const l = arl.find(x => x.id === id); if (l) return {id: l.id, title: l.t, ar: l.ar || '', en: l.en || '', ur: l.ur || '', ref: l.ref || '', img: l.img || null, dest: 'list', k: l.k, c: l.c};
+  return null;
+}
+function drawAdd(){
+  const editId = view.startsWith('edit-') ? +view.slice(5) : null, ex = editId ? findUser(editId) : null;
+  if (editId && !ex){ $('#pg').innerHTML = '<p class="gintro">This dua was not found.</p>'; return; }
+  const ucs = cats.filter(c => c.user), cur0 = ex && ex.dest === 'deck' ? ex.cat : (LS.get('lastUcat', null) || (ucs[0] || cats[0]).id);
+  af = {id: editId, img: ex ? ex.img : null, newImg: null, dest: ex ? ex.dest : addPreset, old: ex};
+  const opt = c => `<option value="${esc(c.id)}" ${c.id === cur0 ? 'selected' : ''}>${esc(c.en)}</option>`;
+  $('#pg').innerHTML = `
+    <p class="gintro">Add a dua from a screenshot, or paste its text. ${editId ? '' : 'Only you can see the duas you add.'}</p>
+    <div class="sg"><h3>Screenshot</h3><div id="fImg"></div>
+      <p>Tip: crop the screenshot in Photos first so only the dua shows.</p></div>
+    <div class="sg"><h3>Arabic text <small>(optional)</small></h3><textarea id="fAr" dir="rtl" placeholder="Paste the Arabic here">${esc(ex ? ex.ar : '')}</textarea>
+      <p>Paste it if you copied the dua from a website or a message. You can leave it empty when you add a screenshot.</p></div>
+    <div class="sg fld"><h3>Details</h3>
+      <label>Title<input id="fT" maxlength="80" placeholder="e.g. Dua for my parents" value="${esc(ex ? ex.title : '')}"></label>
+      <label>English translation <small>(optional)</small><textarea id="fEn">${esc(ex ? ex.en : '')}</textarea></label>
+      <label>Urdu translation <small>(optional)</small><textarea id="fUr" dir="rtl">${esc(ex ? ex.ur : '')}</textarea></label>
+      <label>Source <small>(optional)</small><input id="fRef" maxlength="80" placeholder="e.g. Bukhari 6306" value="${esc(ex && ex.ref !== 'Added by you' ? ex.ref : '')}"></label></div>
+    <div class="sg fld"><h3>Save to</h3>
+      <div class="seg" role="group"><button data-dest="list" aria-pressed="${af.dest === 'list'}">My Dua List</button><button data-dest="deck" aria-pressed="${af.dest === 'deck'}">Duas section</button></div>
+      <div id="fDeck" ${af.dest === 'deck' ? '' : 'hidden'}>
+        <label>Category<select id="fCat">${ucs.length ? `<optgroup label="My categories">${ucs.map(opt).join('')}</optgroup>` : ''}<optgroup label="App categories">${cats.filter(c => !c.user).map(opt).join('')}</optgroup><option value="__new">＋ New category…</option></select></label>
+        <div id="fNew" hidden><label>New category name<input id="fNc" maxlength="40" placeholder="e.g. Family"></label><label>Urdu name <small>(optional)</small><input id="fNcU" dir="rtl" maxlength="40"></label></div>
+      </div></div>
+    <p class="ferr" id="fErr"></p>
+    <button class="hbtn pri" data-a="save">${editId ? 'Save changes' : 'Save dua'}</button>
+    ${editId ? '<button class="hbtn del2" data-a="delete">Delete this dua</button>' : ''}`;
+  drawImg();
+}
+function drawImg(){
+  const src = af.newImg, has = af.newImg || af.img;
+  $('#fImg').innerHTML = has ? `<div class="uimg"><img ${src ? `src="${src}"` : `data-img="${esc(af.img)}"`} alt="Dua screenshot"></div><div class="btns"><button data-a="pick">Change</button><button data-a="rmimg">Remove</button></div>`
+    : '<button class="hbtn pri" data-a="pick">Choose a screenshot</button>';
+  hydrate($('#fImg'));
+}
+async function saveAdd(){
+  const v = id => ($('#' + id).value || '').trim();
+  const title = v('fT'), ar = v('fAr'), hasImg = !!(af.newImg || af.img);
+  const err = m => { $('#fErr').textContent = m; $('#fErr').scrollIntoView({block: 'center'}); };
+  if (!hasImg && !ar) return err('Add a screenshot or paste the Arabic text.');
+  if (!title) return err('Give the dua a title.');
+  let cat = null;
+  if (af.dest === 'deck'){
+    cat = $('#fCat').value;
+    if (cat === '__new'){
+      const n = v('fNc'); if (!n) return err('Type a name for the new category.');
+      const same = cats.find(c => c.en.toLowerCase() === n.toLowerCase());
+      if (same) cat = same.id;
+      else { cat = 'uc' + Date.now(); const uc = LS.get('ucats', []); uc.push({id: cat, en: n, ur: v('fNcU')}); LS.set('ucats', uc); }
+    }
+    LS.set('lastUcat', cat);
+  }
+  let img = af.img;
+  if (af.newImg){ img = 'i' + Date.now(); await IDB.put(img, af.newImg); }
+  if (af.img && af.img !== img) IDB.del(af.img);
+  const id = af.id || Date.now(), rec0 = {title, ar, en: v('fEn'), ur: v('fUr'), ref: v('fRef'), img: img || null};
+  let ud = LS.get('udua', []).filter(x => x.id !== id), old = af.old;
+  arl = arl.filter(x => x.id !== id);
+  if (af.dest === 'deck'){ ud.push({id, cat, ...rec0}); LS.set('udua', ud); LS.set('arafah', arl); mergeUser(); LS.set('pos', {v: cat, id}); location.hash = 'cat-' + cat; }
+  else { arl.push({id, k: old && old.k || 'd', t: title, c: !!(old && old.c), ar, en: rec0.en, ur: rec0.ur, ref: rec0.ref, img: rec0.img}); LS.set('arafah', arl); LS.set('udua', ud); mergeUser(); location.hash = 'arafah'; }
+}
+function deleteUser(){
+  const ex = af.old; if (!ex || !confirm(`Delete “${ex.title}”?`)) return;
+  LS.set('udua', LS.get('udua', []).filter(x => x.id !== ex.id)); arl = arl.filter(x => x.id !== ex.id); LS.set('arafah', arl);
+  favs = favs.filter(x => x !== ex.id); LS.set('favs', favs);
+  if (ex.img) IDB.del(ex.img);
+  mergeUser(); location.hash = ex.dest === 'deck' ? 'cat-' + ex.cat : 'arafah';
+}
+function addClick(b){
+  if (b.dataset.a === 'pick') $('#ufile').click();
+  else if (b.dataset.a === 'rmimg'){ af.newImg = null; af.img = null; drawImg(); }
+  else if (b.dataset.a === 'save') saveAdd();
+  else if (b.dataset.a === 'delete') deleteUser();
+  else if (b.dataset.dest){ af.dest = b.dataset.dest; document.querySelectorAll('[data-dest]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#fDeck').hidden = af.dest !== 'deck'; }
+}
+$('#pg').addEventListener('change', e => { if (e.target.id === 'fCat') $('#fNew').hidden = e.target.value !== '__new'; });
+$('#ufile').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { af.newImg = await shrink(f); drawImg(); $('#fErr').textContent = ''; } catch(err){ $('#fErr').textContent = 'That picture could not be opened. Try a PNG or JPEG screenshot.'; }
+};
 
 /* ---------- fit the visible screen ---------- */
 const vv = window.visualViewport;
