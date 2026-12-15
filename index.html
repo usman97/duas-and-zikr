@@ -148,7 +148,16 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 #n{font-size:64px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
 #of{font-size:15px;opacity:.7;text-align:center}
 #tap.done .in{background:radial-gradient(circle at 35% 30%,#d8b45c,#9c7726);color:#1b1405}
-#seq{font-size:14px;opacity:.8;min-height:21px}
+#seq{font-size:14px;min-height:21px;margin:2px 0 4px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+#seqt{opacity:.8}
+#seq button{min-height:34px;padding:0 12px;border-radius:17px;background:var(--w14);font-size:13px;font-weight:600}
+#seq button[hidden]{display:none}
+#skipBtn{color:var(--gt)}
+#slist{max-height:52vh;overflow-y:auto;margin:6px -4px 0}
+#slist label{display:flex;align-items:flex-start;gap:12px;padding:10px 4px;margin:0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.35}
+#slist input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#c9a14a}
+#slist small{display:block;opacity:.65;font-size:12px}
+.shint{margin:0;font-size:13px;opacity:.75;line-height:1.45}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px}
 .row button{padding:10px 16px;border-radius:12px;background:var(--w14);min-height:44px;font-size:15px}
 #stats{width:100%;background:var(--w0d);border-radius:16px;padding:14px 16px}
@@ -175,10 +184,10 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 </style>
 <section id="tas">
  <div id="presets"></div>
+ <div id="seq"><span id="seqt"></span><button type="button" id="skipBtn" aria-label="Skip this step">Skip ›</button><button type="button" id="editSteps">Edit steps</button></div>
  <div id="zname"><div class="ar"></div><div></div></div>
  <button id="zsay" type="button"><svg viewBox="0 0 24 24"></svg><span>Listen</span></button>
  <div id="zsrc"></div>
- <div id="seq"></div>
  <div id="fin" role="status" aria-live="polite"></div>
  <button id="tap" aria-label="Count">
   <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47" fill="none" style="stroke:var(--w1f)" stroke-width="4"/><circle id="ring" cx="50" cy="50" r="47" fill="none" stroke="#c9a14a" stroke-width="4" stroke-linecap="round" stroke-dasharray="295.3" stroke-dashoffset="295.3"/></svg>
@@ -327,6 +336,7 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 <section id="pg" class="page"></section>
 <div id="viewer" hidden><button class="vx" aria-label="Close">✕</button><div class="vsc"><img alt="Dua screenshot"></div></div>
 <input type="file" id="ufile" accept="image/*" hidden>
+<dialog id="sdlg"><form id="sform" method="dialog"><h3 id="sttl">Edit steps</h3><p class="shint">Untick the steps you want to leave out every time. You can turn them back on here.</p><div id="slist"></div><p class="ferr" id="serr"></p><div class="row"><button type="button" id="sc">Cancel</button><button class="pri" type="submit">Save</button></div></form></dialog>
 <input type="file" id="rfile" accept="application/json,.json" hidden>
 <style>
 #tabs{flex:none;position:sticky;bottom:0;z-index:2;background:var(--bar);display:flex;border-top:1px solid var(--w1a);padding-bottom:max(env(safe-area-inset-bottom) - 10px,0px)}
@@ -440,7 +450,7 @@ function navItem(id, en, ur, cls){
   return `<button data-v="${id}" class="${cls||''}"><span class="t">${esc(en)}${ur ? `<small>${esc(ur)}</small>` : ''}</span>${id !== 'tasbeeh' ? `<span class="c">${count(id)}</span>` : ''}</button>`;
 }
 function zItem(z){
-  const c = z.seq ? z.seq.length + ' steps' : z.t ? '×' + z.t : '';
+  const c = z.seq ? zseq(z).length + ' steps' : z.t ? '×' + z.t : '';
   return `<button data-z="${esc(z.id)}"><span class="t">${esc(z.en)}${doneT(z.id).length ? '<span class="tick">✓</span>' : ''}${z.ur ? `<small>${esc(z.ur)}</small>` : ''}</span><span class="c">${c}</span></button>`;
 }
 function buildNav(){
@@ -804,7 +814,7 @@ const PRE = [
     {ar:ZK.subhanallah, en:'SubhanAllah · Taught to Fatimah and Ali for bedtime (Bukhari 3705)', t:33},
     {ar:ZK.alhamd, en:'Alhamdulillah · Bedtime tasbih (Bukhari 3705)', t:33},
     {ar:ZK.akbar, en:'Allahu Akbar · Bedtime tasbih (Bukhari 3705)', t:34},
-    {ar:ZK.ruhi, en:'Optional · Darood from Dala\'il al-Khayrat (a devotional book by Imam al-Jazuli, not a hadith). O Allah, send blessings on the soul of our master Muhammad among the souls, on his body among the bodies, on his grave among the graves, and on his family and Companions, and grant peace', t:70},
+    {ar:ZK.ruhi, opt:1, en:'Darood from Dala\'il al-Khayrat · Optional: from a devotional book by Imam al-Jazuli, not a hadith. O Allah, send blessings on the soul of our master Muhammad among the souls, on his body among the bodies, on his grave among the graves, and on his family and Companions, and grant peace', t:70},
     {ar:ZK.qini, en:'Allahumma qini adhabak · O Allah, save me from Your punishment on the Day You raise Your servants. Hand under the right cheek, 3 times (Abu Dawud 5045)', t:3},
     {ar:ZK.bismika, en:'Bismika Allahumma amutu wa ahya · In Your name, O Allah, I die and I live (Bukhari 6324)', t:1},
     {ar:ZK.bara, en:'Allahumma aslamtu nafsi ilayk · Lie on your right side and make this your last words (Bukhari 247)', t:1}]},
@@ -846,11 +856,11 @@ function complete(){
 function drawFin(){
   const z = allZ().find(z => z.id === st.z) || PRE[0];
   const times = doneT(z.id), last = times[times.length - 1] || '';
-  const tot = z.seq ? z.seq.reduce((a, s) => a + s.t, 0) : z.t;
+  const zs = zseq(z), tot = zs ? zs.reduce((a, s) => a + s.t, 0) : z.t;
   const again = st.fin === 'again', sk = streak(z.id), nx = again ? null : nextSug(z.id);
   $('#fin').innerHTML = `<div class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
     <h2>${esc(z.en)} ${again ? 'already done today' : 'complete'}</h2>
-    <p>${again ? 'Completed' : 'Finished'} at ${esc(last)}${z.seq ? ` · ${z.seq.length} steps` : ''}${tot ? ` · ${tot} counts` : ''}${times.length > 1 ? ` · ${times.length}× today` : ''}</p>
+    <p>${again ? 'Completed' : 'Finished'} at ${esc(last)}${zs ? ` · ${zs.length} steps` : ''}${tot ? ` · ${tot} counts` : ''}${times.length > 1 ? ` · ${times.length}× today` : ''}</p>
     ${sk > 1 ? `<div class="streak">${sk} days in a row</div>` : ''}
     <div class="acts">
       ${nx ? `<button class="pri" data-a="next" data-z="${esc(nx.id)}">Next: ${esc(nx.en)}</button>` : ''}
@@ -858,9 +868,12 @@ function drawFin(){
       <button data-a="menu">Choose another zikr</button>
     </div>`;
 }
+let zoff = LS.get('zoff', {});
+const zseq = z => z.seq ? z.seq.filter((s, i) => !(zoff[z.id] || []).includes(i)) : null;
 function cur(){
   const z = allZ().find(z => z.id === st.z) || PRE[0];
-  if (z.seq){ const s = z.seq[Math.min(st.step, z.seq.length - 1)]; return {z, ar:s.ar, sub:s.en, t:s.t, au:s.au, label:s.en.split(' · ')[0], key:z.id + ':' + st.step}; }
+  const sq = zseq(z);
+  if (sq){ const s = sq[Math.min(st.step, sq.length - 1)]; return {z, ar:s.ar, sub:s.en, t:s.t, au:s.au, label:s.en.split(' · ')[0], key:z.id + ':' + st.step}; }
   return {z, ar:z.ar || '', sub:z.ar ? z.sub : '', t:z.t, label:z.en, key:z.id};
 }
 function drawTas(){
@@ -885,7 +898,9 @@ function drawTas(){
   zUI(!!ext && ext.key === 'z:' + c.key, c);
   if (view === 'tasbeeh') LS.set('last', {h: 'tasbeeh', en: c.z.en});
   $('#zname').lastElementChild.textContent = c.ar ? c.sub : '';
-  $('#seq').textContent = c.z.seq ? `Step ${st.step + 1} of ${c.z.seq.length}` : '';
+  const sq = zseq(c.z);
+  $('#seqt').textContent = sq ? `Step ${Math.min(st.step, sq.length - 1) + 1} of ${sq.length}` : '';
+  $('#skipBtn').hidden = !sq; $('#editSteps').hidden = !(c.z.seq && c.z.seq.length > 1);
   $('#n').textContent = st.n;
   $('#of').textContent = c.t ? `of ${c.t}` : 'no target';
   const p = c.t ? Math.min(st.n / c.t, 1) : 0;
@@ -943,12 +958,36 @@ function bump(by){
   st.n += by;
   if (by > 0 && c.t && st.n === c.t){
     chime();
-    if (c.z.seq && st.step < c.z.seq.length - 1){ setTimeout(() => { st.step++; st.n = 0; save(); drawTas(); }, 700); }
+    if (zseq(c.z) && st.step < zseq(c.z).length - 1){ setTimeout(() => { st.step++; st.n = 0; save(); drawTas(); }, 700); }
     else setTimeout(complete, 700);
   }
   save(); drawTas();
 }
 $('#tap').onclick = () => { if (!st.fin) bump(1); };
+$('#skipBtn').onclick = () => {
+  const c = cur(), sq = zseq(c.z); if (st.fin || !sq) return;
+  stopAll();
+  if (st.step < sq.length - 1){ st.step++; st.n = 0; save(); drawTas(); }
+  else complete();
+};
+$('#editSteps').onclick = () => {
+  const z = cur().z; if (!z.seq) return;
+  const off = zoff[z.id] || [];
+  $('#sttl').textContent = 'Edit steps · ' + z.en; $('#serr').textContent = '';
+  $('#slist').innerHTML = z.seq.map((s, i) => `<label><input type="checkbox" data-i="${i}" ${off.includes(i) ? '' : 'checked'}><span>${esc(s.en.split(' · ')[0])}<small>${s.t ? '×' + s.t : ''}${s.opt ? ' · Optional' : ''}</small></span></label>`).join('');
+  $('#sdlg').showModal();
+};
+$('#sc').onclick = () => $('#sdlg').close();
+$('#sform').addEventListener('submit', e => {
+  const z = cur().z, boxes = [...$('#slist').querySelectorAll('input')];
+  const off = boxes.filter(x => !x.checked).map(x => +x.dataset.i);
+  if (off.length === boxes.length){ e.preventDefault(); $('#serr').textContent = 'Keep at least one step.'; return; }
+  const curOrig = z.seq.indexOf(zseq(z)[Math.min(st.step, zseq(z).length - 1)]);
+  zoff[z.id] = off; if (!off.length) delete zoff[z.id]; LS.set('zoff', zoff);
+  const sq = zseq(z), keep = sq.indexOf(z.seq[curOrig]);
+  if (keep >= 0) st.step = keep; else { st.step = Math.min(sq.findIndex(s => z.seq.indexOf(s) > curOrig) >>> 0, sq.length - 1); st.n = 0; }
+  save(); drawTas(); buildNav();
+});
 $('#fin').onclick = e => { const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.a === 'next') selZ(b.dataset.z);
   else if (b.dataset.a === 'again'){ st = {z:st.z, n:0, step:0}; save(); drawTas(); }
