@@ -12,6 +12,7 @@ A phone-friendly dua flashcard app with a tasbeeh counter, built for daily use a
 - **Tap a word.** Tap any word of a Quranic dua to hear it and see its English meaning and transliteration.
 - **Home screen.** Today's morning and evening zikr status, streak, a Continue button and large tiles for every feature.
 - **Guides.** Step-by-step Hajj and Umrah guide for Umrah only, Tamattuʿ, Qiran and Ifrad, with the duas for each step, notes where scholars differ, and tick-off progress. Also Salat al-Istikhara (Bukhari 1166) and Salat al-Hajat (Tirmidhi 479, with a note on its weak chain).
+- **Night zikr.** The Sunnah bedtime routine (Al-Mulk, Ayat al-Kursi, end of Al-Baqarah, the three Quls, bedtime tasbih and the sleeping duas, each with its hadith reference), plus an optional, clearly labelled darood from Dala'il al-Khayrat.
 - **Tawaf and Saʿi counter.** A large one-hand tap counter for 7 rounds or laps, with the duas for each.
 - **My Dua List.** Your own duas and the names of people to pray for, ticked off any day (especially on the Day of Arafah).
 - **Add your own duas.** Save a dua from a screenshot or pasted Arabic text, with optional translations and source, to My Dua List or to any category, including new categories you create. Screenshots stay on the phone (IndexedDB) and are included in Backup.
