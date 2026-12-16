@@ -19,6 +19,7 @@ A phone-friendly dua flashcard app with a tasbeeh counter, built for daily use a
 - **Add your own duas.** Save a dua from a screenshot or pasted Arabic text, with optional translations and source, to My Dua List or to any category, including new categories you create. Screenshots stay on the phone (IndexedDB) and are included in Backup.
 - **Favourites, memorize mode and text size.** Star any dua; the eye button hides the Arabic and translation so you can recite from memory; Listen can repeat 1–10 times; text comes in Normal, Large or Extra large.
 - **Light and dark mode.** Dark, Light or Auto (follows the phone), with a quick toggle on the Home screen.
+- **Home Screen guide.** On a first visit from a phone browser, a step-by-step guide (iPhone and Android) shows how to add the app to the Home Screen. It can be reopened from Settings.
 - **Backup.** Save everything to a file and restore it on a new phone.
 - **Tasbeeh counter.** Morning and evening zikr, after-salah 33·33·34, everyday zikr and custom zikr, with targets, a completion screen, daily ✓ marks, a streak and 7-day totals. Every zikr has a Listen button: Ayat al-Kursi, Al-Ikhlas, Al-Falaq and An-Nas play the chosen reciter, and the rest use the phone's Arabic voice.
 - **Private and offline.** No account, no tracking, no server. Settings and counts are stored only on your phone (browser storage).

@@ -306,6 +306,65 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .alist .len{display:block;font-size:calc(13px*var(--k));opacity:.75}
 .alist .lth{flex:none;width:52px;height:52px;object-fit:cover;border-radius:8px;background:var(--w14)}
 .alist .led{flex:none;width:40px;height:40px;border-radius:50%;opacity:.7;font-size:17px}
+/* add-to-home-screen guide */
+#inst{position:fixed;inset:0;z-index:70;background:var(--bg);overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px)}
+#inst[hidden]{display:none}
+.ib2{max-width:420px;margin:0 auto;display:flex;flex-direction:column;align-items:stretch;gap:10px;position:relative}
+.ib2 h2{margin:6px 44px 0 0;font-size:22px;line-height:1.25}
+.isub{margin:0;font-size:14px;opacity:.75;line-height:1.45}
+.iwarn{margin:0;font-size:14px;line-height:1.45;background:light-dark(#f3e7c8,#3a3320);color:var(--ink);border-radius:12px;padding:10px 12px}
+.ix{position:absolute;top:0;right:0;width:44px;height:44px;border-radius:50%;background:var(--w14);font-size:18px}
+.inow{margin-top:2px}
+.phone{align-self:center;width:230px;height:300px;border-radius:30px;border:6px solid #1b1b1d;background:#0e2a20;position:relative;overflow:hidden;box-shadow:0 14px 30px #0006;font-family:-apple-system,Figtree,sans-serif;color:#f2f2f2;margin:4px 0}
+.phone .url{margin:14px 10px 0;height:26px;border-radius:13px;background:var(--w1f);font-size:10px;display:flex;align-items:center;justify-content:center;position:relative}
+.phone.android .url{border-radius:6px;justify-content:flex-start;padding-left:10px;margin-top:10px}
+.phone .url .dots{position:absolute;right:-2px;top:-2px;width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.phone svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.phone .dots svg{fill:currentColor;stroke:none}
+.mp{margin:10px;display:flex;flex-direction:column;gap:7px}
+.mp b{font-size:11px;text-align:center}
+.mp .c1{height:44px;border-radius:9px;background:var(--w1a)}
+.mp .g{display:grid;grid-template-columns:1fr 1fr;gap:6px}.mp .g i{height:40px;border-radius:8px;background:var(--w12)}
+.tb{position:absolute;left:10px;right:10px;bottom:10px;height:34px;border-radius:17px;background:#2b2b2e;display:flex;justify-content:space-around;align-items:center;font-size:14px}
+.tb span{width:30px;height:30px;display:grid;place-items:center;border-radius:50%}
+.sh{position:absolute;left:0;right:0;bottom:0;top:58px;background:#2b2b2e;border-radius:18px 18px 0 0;padding:12px 10px;display:flex;flex-direction:column;gap:10px}
+.phone.ios .sh:has(.shl){top:40px}
+.shh{display:flex;gap:8px;align-items:center;font-size:10px}.shh small{display:block;opacity:.6}
+.aic{width:30px;height:30px;border-radius:8px;background:#fff;display:grid;place-items:center;flex:none}
+.aic svg{width:20px!important;height:20px!important;fill:#c9a14a!important;stroke:#0f3d2e!important;stroke-width:1.2!important}
+.shr{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;font-size:7.5px;line-height:1.2;margin-top:auto}
+.shr span{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border-radius:10px}
+.shr i{width:30px;height:30px;border-radius:50%;background:#3c3c40;display:grid;place-items:center;font-style:normal;font-size:12px}
+.shl{display:flex;flex-direction:column;background:#3a3a3d;border-radius:12px;overflow:hidden;font-size:10.5px;margin-top:auto}
+.shl span{padding:10px 12px;border-bottom:1px solid var(--w14)}
+.ah{display:flex;justify-content:space-between;align-items:center;margin:18px 10px 0;font-size:11px}
+.ah .add{background:#0a84ff;color:#fff;border-radius:14px;padding:5px 12px;font-weight:600}
+.ar2{display:flex;gap:8px;align-items:center;margin:16px 10px 0;background:#2b2b2e;border-radius:10px;padding:8px;font-size:10px}.ar2 small{display:block;opacity:.55;font-size:8px}
+.tg{display:flex;justify-content:space-between;align-items:center;margin:12px 10px 0;background:#2b2b2e;border-radius:10px;padding:10px;font-size:10px}
+.tg i{width:30px;height:18px;border-radius:9px;background:#34c759;position:relative}.tg i::after{content:'';position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.am{position:absolute;right:8px;top:40px;width:140px;background:#2b2b2e;border-radius:8px;display:flex;flex-direction:column;font-size:10px;box-shadow:0 6px 18px #0008}
+.am span{padding:8px 12px}
+.dlg{position:absolute;left:14px;right:14px;top:80px;background:#2b2b2e;border-radius:14px;padding:12px;font-size:11px;box-shadow:0 8px 24px #0009}
+.dlg .ar2{margin:10px 0;background:#3a3a3d}
+.db{display:flex;justify-content:flex-end;gap:14px;color:#8ab4f8;font-weight:600}.db span{padding:4px 8px;border-radius:8px}
+.hs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:30px 12px;background:linear-gradient(160deg,#355c7d,#6c5b7b,#c06c84);height:100%}
+.hs span{display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px;padding:3px}
+.hs i{width:34px;height:34px;border-radius:9px;background:var(--w40)}.hs small{font-size:8px;min-height:9px;color:#fff}
+.hs .aic{width:34px;height:34px}
+.phone .hl{outline:2.5px solid #f5c542;outline-offset:1px;animation:ipulse 1.2s ease-in-out infinite;position:relative;z-index:1}
+@keyframes ipulse{50%{box-shadow:0 0 0 7px #f5c54255}}
+.icap{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;min-height:96px}
+.inum{font-size:12px;color:var(--gt);font-weight:600}
+.icap b{font-size:18px;line-height:1.3}
+.icap .ur{font-size:15px;line-height:1.9;opacity:.85}
+.icap small{font-size:12.5px;opacity:.65;line-height:1.4;max-width:330px}
+.idots{display:flex;justify-content:center;gap:7px}.idots i{width:8px;height:8px;border-radius:50%;background:var(--w33)}.idots i.on{background:var(--gold)}
+.inav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+.inav button{min-height:50px;border-radius:14px;background:var(--w14);font-size:16px;font-weight:600}
+.inav button:disabled{opacity:.35}
+.inav .pri{background:var(--gold);color:#1b1405}
+.ilater{min-height:44px;font-size:14px;opacity:.7;text-decoration:underline}
+.iagain{margin:0;text-align:center;font-size:12px;opacity:.5}
 /* tawaf & sa'i */
 #tbig{width:100%;min-height:min(46vh,380px);border-radius:28px;background:radial-gradient(circle at 35% 25%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 var(--w1c),0 14px 30px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:12px 0 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:16px}
 #tbig:active{transform:scale(.985)}
@@ -336,6 +395,7 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 <section id="pg" class="page"></section>
 <div id="viewer" hidden><button class="vx" aria-label="Close">✕</button><div class="vsc"><img alt="Dua screenshot"></div></div>
 <input type="file" id="ufile" accept="image/*" hidden>
+<div id="inst" hidden role="dialog" aria-modal="true" aria-label="Add to Home Screen guide"></div>
 <dialog id="sdlg"><form id="sform" method="dialog"><h3 id="sttl">Edit steps</h3><p class="shint">Untick the steps you want to leave out every time. You can turn them back on here.</p><div id="slist"></div><p class="ferr" id="serr"></p><div class="row"><button type="button" id="sc">Cancel</button><button class="pri" type="submit">Save</button></div></form></dialog>
 <input type="file" id="rfile" accept="application/json,.json" hidden>
 <style>
@@ -1115,6 +1175,8 @@ function drawSet(){
     <div class="sg"><h3>Reciter</h3><div id="recs" class="seg" role="group"></div><p>Used for Quranic duas and Quranic zikr.</p></div>
     <div class="sg"><h3>Listen repeats</h3>${seg('rep', REPS.map(r => [r, r + '×']), reps)}
       <p>For memorizing: Listen plays each dua this many times.</p></div>
+    <div class="sg"><h3>Add to Home Screen</h3><div class="btns"><button data-a="inst">Show the guide</button></div>
+      <p>Step-by-step for iPhone and Android, so the app opens full screen and works offline.</p></div>
     <div class="sg"><h3>Backup</h3><div class="btns"><button class="pri" data-a="backup">Save backup</button><button data-a="restore">Restore</button></div>
       <p>Saves your counts, streaks, favourites, custom zikr, Hajj progress, My Dua List and the duas you added (with screenshots) to a file. Keep it in Files or iCloud Drive, and restore it on a new phone.${lb ? ' Last backup: ' + esc(lb) + '.' : ''}</p></div>
     <div class="sg"><h3>About</h3><p>${esc(screenInfo())}</p><p>Everything is stored on this phone only. Quran text: Tanzil and QuranWBW (Indo-Pak). Recitations and word timings: Quran.com. Hadith references are shown on each dua.</p></div>`;
@@ -1132,6 +1194,7 @@ $('#set').onclick = e => {
   else if (d.rep) cycleReps(+d.rep);
   else if (d.a === 'backup') backup();
   else if (d.a === 'restore') $('#rfile').click();
+  else if (d.a === 'inst') openInst();
 };
 /* inside the claude.ai viewer, files are saved through its downloads capability */
 let dlNS = null;
@@ -1423,6 +1486,70 @@ $('#ufile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { af.newImg = await shrink(f); drawImg(); $('#fErr').textContent = ''; } catch(err){ $('#fErr').textContent = 'That picture could not be opened. Try a PNG or JPEG screenshot.'; }
 };
+
+/* ---------- first-visit guide: add the website to the Home Screen ---------- */
+const UA = navigator.userAgent;
+const OS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1) ? 'ios' : /Android/.test(UA) ? 'android' : '';
+const inApp = /Instagram|FBAN|FBAV|Line\/|Snapchat|TikTok/i.test(UA);
+let bip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; if (!$('#inst').hidden) drawInst(); });
+const ISV = {
+  share:'<path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/>',
+  dots:'<circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/>'
+};
+const mini = `<div class="mp"><b>Duas &amp; Zikr</b><i class="c1"></i><div class="g"><i></i><i></i><i></i><i></i></div></div>`;
+const appIcon = '<span class="aic"><svg viewBox="0 0 24 24"><path d="M12 2l2.6 4.4L19 5l-1.4 4.4L22 12l-4.4 2.6L19 19l-4.4-1.4L12 22l-2.6-4.4L5 19l1.4-4.4L2 12l4.4-2.6L5 5l4.4 1.4z"/></svg></span>';
+const homeGrid = `<div class="hs">${Array.from({length: 11}, (_, i) => i === 5 ? `<span class="hl">${appIcon}<small>Duas</small></span>` : '<span><i></i><small></small></span>').join('')}</div>`;
+const IG = {
+  ios: [
+    {en:'Tap the Share button at the bottom', ur:'نیچے شیئر کا بٹن دبائیں', tip:'In Chrome on iPhone, the Share button is at the top right.',
+     m:`<div class="url">usman97.github.io</div>${mini}<div class="tb"><span>‹</span><span>›</span><span class="hl"><svg viewBox="0 0 24 24">${ISV.share}</svg></span><span>▢</span><span>⧉</span></div>`},
+    {en:'Tap View More', ur:'View More دبائیں', tip:'On older iPhones, scroll down the list to find Add to Home Screen.',
+     m:`<div class="sh"><div class="shh">${appIcon}<span><b>Duas and zikr</b><small>usman97.github.io</small></span></div><div class="shr"><span><i>⧉</i>Copy</span><span><i>☐</i>Add to Bookmarks</span><span><i>○○</i>Add to Reading List</span><span class="hl"><i>⌄</i>View More</span></div></div>`},
+    {en:'Tap Add to Home Screen', ur:'Add to Home Screen دبائیں',
+     m:`<div class="sh"><div class="shl"><span>Add Bookmark to…</span><span>Add to Favourites</span><span>Add to Quick Note</span><span>Find on Page</span><span class="hl">⊕ Add to Home Screen</span></div></div>`},
+    {en:'Keep "Open as Web App" on, then tap Add', ur:'Open as Web App آن رکھیں، پھر Add دبائیں',
+     m:`<div class="ah"><span>✕</span><b>Add to Home Screen</b><span class="hl add">Add</span></div><div class="ar2">${appIcon}<span><b>Duas</b><small>usman97.github.io/duas-and-zikr</small></span></div><div class="tg"><span>Open as Web App</span><i></i></div>`},
+    {en:'Open Duas from your Home Screen', ur:'اب ہوم اسکرین سے Duas کھولیں', tip:'It opens full screen, works offline, and keeps your data.', m: homeGrid}
+  ],
+  android: [
+    {en:'Tap ⋮ at the top right', ur:'اوپر دائیں طرف ⋮ دبائیں', tip:'These steps are for Chrome. Samsung Internet: tap ☰ at the bottom, then Add page to → Home screen.',
+     m:`<div class="url">usman97.github.io<span class="hl dots"><svg viewBox="0 0 24 24">${ISV.dots}</svg></span></div>${mini}`},
+    {en:'Tap "Add to Home screen" (or "Install app")', ur:'Add to Home screen یا Install app دبائیں',
+     m:`<div class="url">usman97.github.io</div>${mini}<div class="am"><span>New tab</span><span>History</span><span>Downloads</span><span>Share…</span><span class="hl">Add to Home screen</span><span>Settings</span></div>`},
+    {en:'Tap Install (or Add)', ur:'Install دبائیں',
+     m:`${mini}<div class="dlg"><b>Install app</b><div class="ar2">${appIcon}<span><b>Duas</b><small>usman97.github.io</small></span></div><div class="db"><span>Cancel</span><span class="hl">Install</span></div></div>`},
+    {en:'Open Duas from your Home Screen', ur:'اب ہوم اسکرین سے Duas کھولیں', tip:'It opens full screen, works offline, and keeps your data.', m: homeGrid}
+  ]
+};
+let ig = {os: OS || 'ios', i: 0};
+function drawInst(){
+  const steps = IG[ig.os], s = steps[ig.i], last = ig.i === steps.length - 1;
+  $('#inst').innerHTML = `<div class="ib2">
+    <button class="ix" data-a="close" aria-label="Close">✕</button>
+    <h2>Add Duas to your Home Screen</h2>
+    <p class="isub">It opens like an app, works offline and keeps your data. Takes 20 seconds.</p>
+    ${inApp ? '<p class="iwarn">You are inside another app’s browser. First tap ⋯ and choose “Open in browser” (Safari or Chrome).</p>' : ''}
+    <div class="seg" role="group"><button data-os="ios" aria-pressed="${ig.os === 'ios'}">iPhone</button><button data-os="android" aria-pressed="${ig.os === 'android'}">Android</button></div>
+    ${ig.os === 'android' && bip ? '<button class="hbtn pri inow" data-a="install">Install now</button>' : ''}
+    <div class="phone ${ig.os}" aria-hidden="true">${s.m}</div>
+    <div class="icap"><span class="inum">Step ${ig.i + 1} of ${steps.length}</span><b>${s.en}</b><span class="ur" dir="rtl">${s.ur}</span>${s.tip ? `<small>${s.tip}</small>` : ''}</div>
+    <div class="idots">${steps.map((_, k) => `<i class="${k === ig.i ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="inav"><button data-a="back" ${ig.i ? '' : 'disabled'}>Back</button><button class="pri" data-a="${last ? 'close' : 'next'}">${last ? 'Done' : 'Next'}</button></div>
+    ${last ? '' : '<button class="ilater" data-a="close">Not now</button>'}
+    <p class="iagain">You can open this guide again in Settings.</p></div>`;
+}
+function openInst(){ ig = {os: OS || 'ios', i: 0}; drawInst(); $('#inst').hidden = false; }
+$('#inst').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.os){ ig = {os: b.dataset.os, i: 0}; drawInst(); }
+  else if (b.dataset.a === 'next'){ ig.i++; drawInst(); }
+  else if (b.dataset.a === 'back'){ ig.i = Math.max(0, ig.i - 1); drawInst(); }
+  else if (b.dataset.a === 'install' && bip){ bip.prompt(); bip.userChoice.finally(() => { bip = null; drawInst(); }); }
+  else if (b.dataset.a === 'close'){ $('#inst').hidden = true; LS.set('instSeen', 1); }
+};
+/* first visit only: on a phone, in the browser (not the home-screen app, not inside claude.ai) */
+const inHomeApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (OS && !inHomeApp && window.top === window && !LS.get('instSeen', 0)) setTimeout(openInst, 600);
 
 /* ---------- fit the visible screen ---------- */
 const vv = window.visualViewport;
