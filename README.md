@@ -16,7 +16,8 @@ A phone-friendly dua flashcard app with a tasbeeh counter, built for daily use a
 - **Skip a step / edit steps.** In multi-step zikr sets, skip the current step or turn steps off permanently (e.g. optional ones); saved on the phone and included in Backup.
 - **Tawaf and Saʿi counter.** A large one-hand tap counter for 7 rounds or laps, with the duas for each.
 - **My Dua List.** Your own duas and the names of people to pray for, ticked off any day (especially on the Day of Arafah).
-- **Add your own duas.** Save a dua from a screenshot or pasted Arabic text, with optional translations and source, to My Dua List or to any category, including new categories you create. Screenshots stay on the phone (IndexedDB) and are included in Backup.
+- **Add your own duas.** Save a dua from a screenshot (chosen from Photos or pasted from the clipboard) or pasted Arabic text, with optional translations and source, to My Dua List or to any category, including new categories you create. Screenshots stay on the phone (IndexedDB) and are included in Backup.
+- **Share a dua.** Send any dua as an image or as text to WhatsApp or any other app, or copy the text.
 - **Favourites, memorize mode and text size.** Star any dua; the eye button hides the Arabic and translation so you can recite from memory; Listen can repeat 1–10 times; text comes in Normal, Large or Extra large.
 - **Light and dark mode.** Dark, Light or Auto (follows the phone), with a quick toggle on the Home screen.
 - **Home Screen guide.** On a first visit from a phone browser, a step-by-step guide (iPhone and Android) shows how to add the app to the Home Screen. It can be reopened from Settings.

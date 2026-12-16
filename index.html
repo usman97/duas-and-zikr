@@ -294,6 +294,9 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .sg h3 small,.fld small{font-weight:400;opacity:.65}
 .fld input,.fld select,#pg textarea{display:block;width:100%;margin-top:6px;font:calc(16px*var(--k)) Figtree,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid var(--w33);background:var(--w10);color:inherit;min-height:48px}
 #pg textarea{min-height:84px;resize:vertical}
+#pzone textarea{min-height:64px;margin-top:10px;text-align:center;border-style:dashed}
+#fImg .btns button{min-height:52px}
+#fImg .btns .grn{background:#1d6b4a;color:#f5efe0}
 #fAr{font-family:IndoPak,'Noto Naskh Arabic',serif;font-size:calc(22px*var(--k));line-height:2}
 .fld select{appearance:auto}
 .fld .seg{margin-bottom:6px}
@@ -365,6 +368,22 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .inav .pri{background:var(--gold);color:#1b1405}
 .ilater{min-height:44px;font-size:14px;opacity:.7;text-decoration:underline}
 .iagain{margin:0;text-align:center;font-size:12px;opacity:.5}
+/* share */
+.card .shr2{width:38px;height:36px;border-radius:18px;border:1px solid var(--line);display:grid;place-items:center;color:var(--mute);flex:none}
+.card .shr2 svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#shdlg{width:min(94vw,420px);padding:14px}
+.shp{display:grid;place-items:center;min-height:160px;background:#0a1f18;border-radius:12px;overflow:hidden}
+#shimg{display:block;max-width:100%;max-height:48vh;object-fit:contain}
+#shimg:not([src]){display:none}
+#shwait{color:#f5efe0;opacity:.7;font-size:14px;padding:20px}
+#shwait[hidden]{display:none}
+.shb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.shb button{min-height:48px;border-radius:12px;background:light-dark(#efe7d4,#22382d);font-size:15px;font-weight:600;color:var(--ink)}
+.shb .pri{background:var(--gold);color:#1b1405}
+.shb .wa{background:#25d366;color:#08331a}
+.shx{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:12px;font-size:15px;opacity:.75;color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:80;background:#1d2a24;color:#f5efe0;padding:10px 18px;border-radius:22px;font-size:14px;box-shadow:0 8px 20px #0006}
+#toast[hidden]{display:none}
 /* tawaf & sa'i */
 #tbig{width:100%;min-height:min(46vh,380px);border-radius:28px;background:radial-gradient(circle at 35% 25%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 var(--w1c),0 14px 30px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:12px 0 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:16px}
 #tbig:active{transform:scale(.985)}
@@ -395,6 +414,8 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 <section id="pg" class="page"></section>
 <div id="viewer" hidden><button class="vx" aria-label="Close">✕</button><div class="vsc"><img alt="Dua screenshot"></div></div>
 <input type="file" id="ufile" accept="image/*" hidden>
+<dialog id="shdlg" aria-label="Share this dua"><div class="shp"><img id="shimg" alt="Preview of the dua image"><span id="shwait">Preparing the image…</span></div><div class="shb"><button class="pri" data-a="img">Share image</button><button class="wa" data-a="wa">Send on WhatsApp</button><button data-a="txt">Share text</button><button data-a="copy">Copy text</button></div><button class="shx" data-a="close">Close</button></dialog>
+<div id="toast" hidden role="status"></div>
 <div id="inst" hidden role="dialog" aria-modal="true" aria-label="Add to Home Screen guide"></div>
 <dialog id="sdlg"><form id="sform" method="dialog"><h3 id="sttl">Edit steps</h3><p class="shint">Untick the steps you want to leave out every time. You can turn them back on here.</p><div id="slist"></div><p class="ferr" id="serr"></p><div class="row"><button type="button" id="sc">Cancel</button><button class="pri" type="submit">Save</button></div></form></dialog>
 <input type="file" id="rfile" accept="application/json,.json" hidden>
@@ -632,7 +653,7 @@ function cardHTML(d){
   const lbl = d.au ? 'Listen' : 'Listen';
   return `<div class="hd"><span class="chip">${esc(catName(ck))}</span><h2>${esc(title)}</h2><button class="fav" aria-pressed="${favs.includes(d.id)}" aria-label="Favourite"><svg viewBox="0 0 24 24">${STAR}</svg></button></div>
   <div class="bd${rv ? ' masked' : ''}">${pic}${d.ar ? `<div class="ar">${arHTML(d)}</div>` : ''}${en}${ur}${rv}${d.note ? `<div class="note">${esc(d.note)}</div>` : ''}</div>
-  <div class="ft"><span>${esc(d.ref)}</span>${d.user ? '<button class="ued" aria-label="Edit this dua">Edit</button>' : ''}${canPlay ? `<button class="rep" aria-label="Times to repeat">${reps}×</button><button class="say" aria-label="Recite this dua"><svg viewBox="0 0 24 24">${PLAY}</svg><span>${lbl}</span></button>` : ''}</div>`;
+  <div class="ft"><span>${esc(d.ref)}</span>${d.user ? '<button class="ued" aria-label="Edit this dua">Edit</button>' : ''}<button class="shr2" aria-label="Share this dua"><svg viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5"/><path d="M6 11H5v10h14V11h-1"/></svg></button>${canPlay ? `<button class="rep" aria-label="Times to repeat">${reps}×</button><button class="say" aria-label="Recite this dua"><svg viewBox="0 0 24 24">${PLAY}</svg><span>${lbl}</span></button>` : ''}</div>`;
 }
 const curCard = () => $('#stage').querySelector('.card:last-child');
 function refreshCard(){ stopAll(); const c = curCard(); if (c && list[idx]){ c.innerHTML = cardHTML(list[idx]); hydrate(c); } }
@@ -792,6 +813,7 @@ stage.addEventListener('click', e => {
   const f = e.target.closest('.fav');
   if (f){ const id = +f.closest('.card').dataset.id; favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id); LS.set('favs', favs); f.setAttribute('aria-pressed', favs.includes(id)); buildNav(); }
   if (e.target.closest('.rep')) cycleReps();
+  if (e.target.closest('.shr2')){ openShare(list[idx]); return; }
   if (e.target.closest('.enl')){ const im = e.target.closest('.card').querySelector('.uimg img'); openViewer(im && im.src); }
   if (e.target.closest('.ued')){ location.hash = 'edit-' + list[idx].id; return; }
   const rv = e.target.closest('.reveal');
@@ -1438,7 +1460,8 @@ function drawAdd(){
 function drawImg(){
   const src = af.newImg, has = af.newImg || af.img;
   $('#fImg').innerHTML = has ? `<div class="uimg"><img ${src ? `src="${src}"` : `data-img="${esc(af.img)}"`} alt="Dua screenshot"></div><div class="btns"><button data-a="pick">Change</button><button data-a="rmimg">Remove</button></div>`
-    : '<button class="hbtn pri" data-a="pick">Choose a screenshot</button>';
+    : `<div class="btns"><button class="${af.mode === 'paste' ? '' : 'pri'}" data-a="pick" aria-pressed="${af.mode !== 'paste'}">Choose from Photos</button><button class="${af.mode === 'paste' ? 'pri' : ''}" data-a="paste" aria-pressed="${af.mode === 'paste'}">Paste screenshot</button></div>
+       <div id="pzone" ${af.mode === 'paste' ? '' : 'hidden'}><textarea id="pbox" placeholder="Long-press here and tap Paste"></textarea></div>`;
   hydrate($('#fImg'));
 }
 async function saveAdd(){
@@ -1475,8 +1498,9 @@ function deleteUser(){
   mergeUser(); location.hash = ex.dest === 'deck' ? 'cat-' + ex.cat : 'arafah';
 }
 function addClick(b){
-  if (b.dataset.a === 'pick') $('#ufile').click();
+  if (b.dataset.a === 'pick'){ af.mode = 'photos'; drawImg(); $('#ufile').click(); }
   else if (b.dataset.a === 'rmimg'){ af.newImg = null; af.img = null; drawImg(); }
+  else if (b.dataset.a === 'paste') pasteShot();
   else if (b.dataset.a === 'save') saveAdd();
   else if (b.dataset.a === 'delete') deleteUser();
   else if (b.dataset.dest){ af.dest = b.dataset.dest; document.querySelectorAll('[data-dest]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#fDeck').hidden = af.dest !== 'deck'; }
@@ -1486,6 +1510,33 @@ $('#ufile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try { af.newImg = await shrink(f); drawImg(); $('#fErr').textContent = ''; } catch(err){ $('#fErr').textContent = 'That picture could not be opened. Try a PNG or JPEG screenshot.'; }
 };
+
+/* paste a screenshot from the clipboard (copied in Photos, WhatsApp, a browser…) */
+async function useBlob(blob){
+  try { af.newImg = await shrink(blob); drawImg(); $('#fErr').textContent = ''; }
+  catch(e){ $('#fErr').textContent = 'That picture could not be opened.'; }
+}
+async function pasteShot(){
+  af.mode = 'paste'; drawImg();
+  if (navigator.clipboard && navigator.clipboard.read){
+    try {
+      for (const item of await navigator.clipboard.read()){
+        const type = item.types.find(t => t.startsWith('image/'));
+        if (type){ await useBlob(await item.getType(type)); return; }
+      }
+      $('#fErr').textContent = 'No picture on the clipboard. Copy a screenshot first, then tap Paste screenshot.'; return;
+    } catch(e){ /* permission refused or not supported: fall back to the paste box */ }
+  }
+  $('#pbox').focus();
+  $('#fErr').textContent = '';
+}
+/* a picture pasted anywhere on the add form (the paste box or a text field) becomes the screenshot */
+$('#pg').addEventListener('paste', e => {
+  if (!(view === 'add' || view.startsWith('edit-'))) return;
+  const f = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  if (f){ e.preventDefault(); useBlob(f.getAsFile()); }
+  else if (e.target.id === 'pbox'){ e.preventDefault(); $('#fErr').textContent = 'That was text, not a picture. Copy the screenshot itself, then paste it here.'; }
+});
 
 /* ---------- first-visit guide: add the website to the Home Screen ---------- */
 const UA = navigator.userAgent;
@@ -1550,6 +1601,101 @@ $('#inst').onclick = e => {
 /* first visit only: on a phone, in the browser (not the home-screen app, not inside claude.ai) */
 const inHomeApp = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 if (OS && !inHomeApp && window.top === window && !LS.get('instSeen', 0)) setTimeout(openInst, 600);
+
+/* ---------- share a dua: image (canvas) or text, e.g. for WhatsApp ---------- */
+const APP_URL = 'https://usman97.github.io/duas-and-zikr/';
+let shD = null, shBlob = null;
+function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200); }
+function shareText(d){
+  const ck = Object.keys(d.cats)[0], title = d.cats[ck];
+  const parts = [`*${title}*`];
+  if (d.ar) parts.push(d.ar.replace(/[ۖ-ۭ]/g, '').replace(/\s+/g, ' ').trim());
+  if (lang !== 'ur' && d.en) parts.push(d.en);
+  if (lang !== 'en' && d.ur) parts.push(d.ur);
+  if (d.ref && d.ref !== 'Added by you') parts.push('— ' + d.ref);
+  parts.push('Shared from Duas & Zikr: ' + APP_URL);
+  return parts.join('\n\n');
+}
+function wrapLines(ctx, text, maxW){
+  const out = []; let line = '';
+  for (const w of text.split(/\s+/)){
+    const t = line ? line + ' ' + w : w;
+    if (ctx.measureText(t).width > maxW && line){ out.push(line); line = w; } else line = t;
+  }
+  if (line) out.push(line); return out;
+}
+async function shareImage(d){
+  const W = 1080, P = 90, MW = W - 2 * P;
+  try { await Promise.all(['600 52px Figtree', '400 36px Figtree, sans-serif', '64px IndoPak', '64px Amiri', '38px "Noto Nastaliq Urdu", serif'].map(f => document.fonts.load(f, 'abc ابج'))); } catch(e){}
+  const ck = Object.keys(d.cats)[0], title = d.cats[ck], cat = catName(ck);
+  const arFont = script === 'ip' ? '64px IndoPak, Amiri, serif' : '62px Amiri, serif';
+  let pic = null;
+  if (d.img){ const src = await IDB.get(d.img); if (src){ pic = new Image(); pic.src = src; try { await pic.decode(); } catch(e){ pic = null; } } }
+  const c = document.createElement('canvas'), x = c.getContext('2d');
+  /* measure */
+  const blocks = [];
+  x.font = '600 26px Figtree, sans-serif'; blocks.push({t: 'cat', h: 44});
+  x.font = '600 54px Figtree, sans-serif'; const tl = wrapLines(x, title, MW); blocks.push({t: 'title', lines: tl, lh: 68, h: tl.length * 68 + 20});
+  blocks.push({t: 'orn', h: 70});
+  if (pic){ const s = Math.min(MW / pic.naturalWidth, 1100 / pic.naturalHeight); blocks.push({t: 'pic', w: pic.naturalWidth * s, ph: pic.naturalHeight * s, h: pic.naturalHeight * s + 40}); }
+  if (d.ar){ x.font = arFont; x.direction = 'rtl'; const al = wrapLines(x, arOf(d), MW); blocks.push({t: 'ar', lines: al, lh: 122, h: al.length * 122 + 30}); x.direction = 'ltr'; }
+  if (lang !== 'ur' && d.en){ x.font = '400 36px Figtree, sans-serif'; const el = wrapLines(x, d.en, MW); blocks.push({t: 'en', lines: el, lh: 52, h: el.length * 52 + 30}); }
+  if (lang !== 'en' && d.ur){ x.font = '38px "Noto Nastaliq Urdu", serif'; x.direction = 'rtl'; const ul = wrapLines(x, d.ur, MW); blocks.push({t: 'ur', lines: ul, lh: 86, h: ul.length * 86 + 30}); x.direction = 'ltr'; }
+  if (d.ref && d.ref !== 'Added by you') blocks.push({t: 'ref', h: 60});
+  const H = Math.max(1080, P + blocks.reduce((a, b) => a + b.h, 0) + 150);
+  c.width = W; c.height = H;
+  /* background */
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0f3d2e'); g.addColorStop(1, '#0a1f18');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#c9a14a88'; x.lineWidth = 3; x.beginPath(); x.roundRect ? x.roundRect(30, 30, W - 60, H - 60, 36) : x.rect(30, 30, W - 60, H - 60); x.stroke();
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  const used = blocks.reduce((t, b) => t + b.h, 0);
+  let y = Math.max(P, (H - 120 - used) / 2);
+  for (const b of blocks){
+    if (b.t === 'cat'){ x.font = '600 26px Figtree, sans-serif'; x.fillStyle = '#c9a14a'; x.fillText(cat.toUpperCase(), W / 2, y + 18); }
+    else if (b.t === 'title'){ x.font = '600 54px Figtree, sans-serif'; x.fillStyle = '#f5efe0'; b.lines.forEach((l, i) => x.fillText(l, W / 2, y + 34 + i * b.lh)); }
+    else if (b.t === 'orn'){ x.strokeStyle = '#c9a14a'; x.lineWidth = 2; x.beginPath(); x.moveTo(W / 2 - 150, y + 35); x.lineTo(W / 2 - 22, y + 35); x.moveTo(W / 2 + 22, y + 35); x.lineTo(W / 2 + 150, y + 35); x.stroke();
+      x.fillStyle = '#c9a14a'; x.save(); x.translate(W / 2, y + 35); x.rotate(Math.PI / 4); x.fillRect(-9, -9, 18, 18); x.restore(); }
+    else if (b.t === 'pic'){ x.drawImage(pic, (W - b.w) / 2, y + 10, b.w, b.ph); }
+    else if (b.t === 'ar'){ x.font = arFont; x.fillStyle = '#fff'; x.direction = 'rtl'; b.lines.forEach((l, i) => x.fillText(l, W / 2, y + 60 + i * b.lh)); x.direction = 'ltr'; }
+    else if (b.t === 'en'){ x.font = '400 36px Figtree, sans-serif'; x.fillStyle = '#e6dfcc'; b.lines.forEach((l, i) => x.fillText(l, W / 2, y + 26 + i * b.lh)); }
+    else if (b.t === 'ur'){ x.font = '38px "Noto Nastaliq Urdu", serif'; x.fillStyle = '#e6dfcc'; x.direction = 'rtl'; b.lines.forEach((l, i) => x.fillText(l, W / 2, y + 44 + i * b.lh)); x.direction = 'ltr'; }
+    else if (b.t === 'ref'){ x.font = '500 30px Figtree, sans-serif'; x.fillStyle = '#c9a14a'; x.fillText(d.ref, W / 2, y + 30); }
+    y += b.h;
+  }
+  x.font = '400 24px Figtree, sans-serif'; x.fillStyle = '#f5efe099'; x.fillText('Duas & Zikr · usman97.github.io/duas-and-zikr', W / 2, H - 70);
+  return new Promise(res => c.toBlob(res, 'image/png'));
+}
+async function openShare(d){
+  shD = d; shBlob = null;
+  $('#shimg').removeAttribute('src'); $('#shwait').hidden = false; $('#shdlg').showModal();
+  shBlob = await shareImage(d);
+  if (shD !== d || !shBlob) return;
+  $('#shimg').src = URL.createObjectURL(shBlob); $('#shwait').hidden = true;
+}
+const shName = d => (d.cats[Object.keys(d.cats)[0]] || 'Dua').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 40) + '.png';
+async function copyText(t){
+  try { await navigator.clipboard.writeText(t); return true; }
+  catch(e){ const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = '0'; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(_){} a.remove(); return ok; }
+}
+$('#shdlg').onclick = async e => {
+  const b = e.target.closest('button'); if (!b || !shD) return;
+  const a = b.dataset.a, text = shareText(shD);
+  if (a === 'close'){ $('#shdlg').close(); return; }
+  if (a === 'img'){
+    if (!shBlob) return;
+    const file = new File([shBlob], shName(shD), {type: 'image/png'});
+    if (navigator.canShare && navigator.canShare({files: [file]})){ try { await navigator.share({files: [file]}); } catch(err){} }
+    else if (dlNS){ dlNS.save({filename: file.name, data: shBlob}).catch(() => {}); }
+    else { const u = URL.createObjectURL(shBlob), l = document.createElement('a'); l.href = u; l.download = file.name; document.body.appendChild(l); l.click(); l.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast('Image saved'); }
+  }
+  else if (a === 'wa'){ window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); }
+  else if (a === 'txt'){
+    if (navigator.share){ try { await navigator.share({text}); } catch(err){} }
+    else if (await copyText(text)) toast('Copied. Paste it anywhere.');
+  }
+  else if (a === 'copy'){ toast(await copyText(text) ? 'Copied. Paste it anywhere.' : 'Could not copy'); }
+};
 
 /* ---------- fit the visible screen ---------- */
 const vv = window.visualViewport;
