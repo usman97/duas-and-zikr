@@ -209,6 +209,20 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 .hcard .st{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .hcard .st button{min-height:52px;border-radius:14px;background:light-dark(#efe7d4,#22382d);font-size:calc(15px*var(--k));font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;padding:6px}
 .hcard .st button.ok{background:light-dark(#dcefe2,#1d4a35);color:light-dark(#0f5a3e,#bfe5cc)}
+.hcard{background:linear-gradient(150deg,light-dark(#fffaf0,#24493a),light-dark(#f2e6c8,#16271f));border:1px solid light-dark(#c9a14a66,#c9a14a55)}
+.hcard .hi{color:light-dark(#7a5a14,#e8cf8a)}
+.hcard .dt .hj{color:light-dark(#8a6a1f,#c9a14a);font-weight:600}
+.hcard [data-z=morning]{--c:light-dark(#b06d00,#f5b83d)}
+.hcard [data-z=evening]{--c:light-dark(#c4502f,#f2876a)}
+.hcard [data-z=night]{--c:light-dark(#4652b8,#9aa8ff)}
+.hcard .st button[data-z]{background:light-dark(#fffdf7,#15241d);border:1.5px solid var(--c);color:var(--c)}
+.hcard .st button[data-z] svg{width:calc(19px*var(--k));height:calc(19px*var(--k));fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.hcard .st button[data-z].ok{background:var(--c);color:light-dark(#fff,#13201a)}
+.hcard .st button[data-z].ok .ck{font-weight:800}
+.hbtn.pri.zc{background:var(--c);color:light-dark(#fff,#13201a)}
+.hbtn.cont{display:flex;align-items:center;gap:10px;text-align:left}
+.hbtn.cont span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbtn.sec.cont{background:color-mix(in srgb,var(--gold) 16%,transparent);border:1.5px solid color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
 .hcard .sk{font-size:calc(14px*var(--k));color:var(--gd);font-weight:600}
 .hbtn{min-height:52px;border-radius:14px;font-size:calc(16px*var(--k));font-weight:600;padding:8px 14px;width:100%}
 .hbtn.pri{background:var(--gold);color:#1b1405}
@@ -1158,17 +1172,22 @@ function drawHome(){
     ['fav', 'Favourites', 'پسندیدہ', IC.star, favs.length ? favs.length + ' saved' : 'Tap ☆ on a dua'],
     ['arafah', 'My Dua List', 'میری دعاؤں کی فہرست', IC.list, arl.length ? arl.length + ' on the list' : 'Your own duas'],
   ];
+  const ZI = {
+    morning: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg>',
+    evening: '<svg viewBox="0 0 24 24"><path d="M7 16a5 5 0 0 1 10 0M2.5 16h19M5 20h14M12 3.5v3M4.6 8.6l1.8 1.8M19.4 8.6l-1.8 1.8"/></svg>',
+    night: '<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>'
+  };
   $('#hm').innerHTML = `<div class="hcard">
       <div class="hi">Assalamu alaikum</div>
-      <div class="dt">${esc(now.toLocaleDateString('en', {weekday:'long', day:'numeric', month:'long'}))}${hj ? ' · ' + esc(hj) : ''}</div>
+      <div class="dt">${esc(now.toLocaleDateString('en', {weekday:'long', day:'numeric', month:'long'}))}${hj ? ' · <span class="hj">' + esc(hj) + '</span>' : ''}</div>
       <div class="st">
-        <button data-z="morning" class="${mD ? 'ok' : ''}">${mD ? '✓' : '○'} Morning</button>
-        <button data-z="evening" class="${eD ? 'ok' : ''}">${eD ? '✓' : '○'} Evening</button>
-        <button data-z="night" class="${nD ? 'ok' : ''}">${nD ? '✓' : '○'} Night</button>
+        <button data-z="morning" class="${mD ? 'ok' : ''}">${mD ? '<span class="ck">✓</span>' : ZI.morning} Morning</button>
+        <button data-z="evening" class="${eD ? 'ok' : ''}">${eD ? '<span class="ck">✓</span>' : ZI.evening} Evening</button>
+        <button data-z="night" class="${nD ? 'ok' : ''}">${nD ? '<span class="ck">✓</span>' : ZI.night} Night</button>
       </div>
       ${sk > 1 ? `<div class="sk">${sk} days in a row</div>` : ''}
-      ${sug ? `<button class="hbtn pri" data-z="${sug[0]}">${sug[1]}</button>` : ''}
-      ${last ? `<button class="hbtn sec" data-h="${esc(last.h)}"><span>Continue · ${esc(last.en)}</span>›</button>` : ''}
+      ${sug ? `<button class="hbtn pri zc" data-z="${sug[0]}">${sug[1]}</button>` : ''}
+      ${last ? `<button class="hbtn sec cont" data-h="${esc(last.h)}"><span>Continue · ${esc(last.en)}</span>›</button>` : ''}
     </div>
     <div class="tiles">${tiles.map(([hh, en, ur, ic, sub]) => `<button class="tile" data-h="${hh}"><svg viewBox="0 0 24 24">${ic}</svg><b>${en}</b><span class="ur">${ur}</span><small>${esc(sub)}</small></button>`).join('')}</div>
     <button class="hbtn addb" data-add="deck">＋ Add a dua</button>`;
