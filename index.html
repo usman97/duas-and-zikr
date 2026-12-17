@@ -398,6 +398,8 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .shx{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:12px;font-size:15px;opacity:.75;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:80;background:#1d2a24;color:#f5efe0;padding:10px 18px;border-radius:22px;font-size:14px;box-shadow:0 8px 20px #0006}
 #toast[hidden]{display:none}
+#shdlg .shb button.done{background:#1d6b4a;color:#f5efe0;transition:background .2s}
+#shdlg #toast{white-space:nowrap;bottom:auto;top:calc(env(safe-area-inset-top) + 24px)}
 /* tawaf & sa'i */
 #tbig{width:100%;min-height:min(46vh,380px);border-radius:28px;background:radial-gradient(circle at 35% 25%,#1c5a44,#0b2e22);box-shadow:inset 0 2px 0 var(--w1c),0 14px 30px #0006;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;margin:12px 0 10px;user-select:none;-webkit-user-select:none;touch-action:manipulation;padding:16px}
 #tbig:active{transform:scale(.985)}
@@ -1624,7 +1626,7 @@ if (OS && !inHomeApp && window.top === window && !LS.get('instSeen', 0)) setTime
 /* ---------- share a dua: image (canvas) or text, e.g. for WhatsApp ---------- */
 const APP_URL = 'https://usman97.github.io/duas-and-zikr/';
 let shD = null, shBlob = null;
-function toast(msg){ const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200); }
+function toast(msg){ const t = $('#toast'); const dl = [...document.querySelectorAll('dialog[open]')].pop(); (dl || document.body).appendChild(t); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2200); }
 function shareText(d){
   const ck = Object.keys(d.cats)[0], title = d.cats[ck];
   const parts = [`*${title}*`];
@@ -1713,7 +1715,15 @@ $('#shdlg').onclick = async e => {
     if (navigator.share){ try { await navigator.share({text}); } catch(err){} }
     else if (await copyText(text)) toast('Copied. Paste it anywhere.');
   }
-  else if (a === 'copy'){ toast(await copyText(text) ? 'Copied. Paste it anywhere.' : 'Could not copy'); }
+  else if (a === 'copy'){
+    const ok = await copyText(text);
+    toast(ok ? 'Copied. Paste it anywhere.' : 'Could not copy');
+    if (ok){
+      if (navigator.vibrate) navigator.vibrate(30);
+      clearTimeout(b.t); b.textContent = '✓ Copied'; b.classList.add('done');
+      b.t = setTimeout(() => { b.textContent = 'Copy text'; b.classList.remove('done'); }, 2000);
+    }
+  }
 };
 
 /* ---------- fit the visible screen ---------- */
