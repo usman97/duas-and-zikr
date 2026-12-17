@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<script>try { const t = JSON.parse(localStorage.getItem('duas.theme') || '"dark"'); if (t === 'time'){ const h = new Date().getHours(); document.documentElement.dataset.theme = h >= 18 || h < 7 ? 'dark' : 'light'; } else if (t !== 'auto') document.documentElement.dataset.theme = t; } catch(e){ document.documentElement.dataset.theme = 'dark'; }</script>
+<script>try { const t = JSON.parse(localStorage.getItem('duas.theme') || '"auto"'); if (t !== 'auto' && t !== 'time') document.documentElement.dataset.theme = t; } catch(e){}</script>
 <title>Duas and zikr</title>
 <meta name="claude:search" content="A phone-friendly dua and zikr app with a home screen, step-by-step Hajj, Umrah, Istikhara and Hajat guides, a Tawaf and Sa'i counter, and dua flashcards. Pick a category from the side menu and tap through Quranic and Sunnah duas one card at a time, each showing the Arabic in Indo-Pak script with English and Urdu translations and a button to hear the recitation. Includes Hajj and travel duas and a tasbeeh counter with morning and evening zikr, targets and daily totals. Deep green and gold, like a Quizlet deck for duas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1141,12 +1141,12 @@ document.querySelectorAll('#lang [data-l]').forEach(b => b.setAttribute('aria-pr
 /* ---------- light / dark theme ---------- */
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
 const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
-let theme = LS.get('theme', 'dark');
-const nightNow = () => { const h = new Date().getHours(); return h >= 18 || h < 7; };
-const isDark = () => theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) || (theme === 'time' && nightNow());
+let theme = LS.get('theme', 'auto');
+if (theme === 'time'){ theme = 'auto'; LS.set('theme', 'auto'); }
+const isDark = () => theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
 function setTheme(t){
   theme = t; LS.set('theme', t);
-  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t === 'time' ? (nightNow() ? 'dark' : 'light') : t;
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
   const dk = isDark(), b = $('#themeBtn'), root = document.documentElement;
   /* Safari can keep old light-dark() colours in CSS variables until reload: set the scheme inline and re-apply the styles */
   root.style.colorScheme = t === 'auto' ? '' : (dk ? 'dark' : 'light');
@@ -1159,8 +1159,6 @@ function setTheme(t){
 $('#themeBtn').onclick = () => setTheme(isDark() ? 'light' : 'dark');
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') setTheme('auto'); }); } catch(e){}
 setTheme(theme);
-setInterval(() => { if (theme === 'time') setTheme('time'); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden && theme === 'time') setTheme('time'); });
 
 /* ---------- home ---------- */
 const IC = {
@@ -1236,8 +1234,8 @@ function drawSet(){
   const seg = (attr, opts, curV, cls) => `<div class="seg ${cls || ''}" role="group">${opts.map(([v, l, x]) => `<button data-${attr}="${v}" aria-pressed="${String(v) === String(curV)}" ${x || ''}>${l}</button>`).join('')}</div>`;
   const lb = LS.get('lastBackup', null);
   $('#set').innerHTML = `
-    <div class="sg"><h3>Appearance</h3>${seg('th', [['dark', 'Dark'], ['light', 'Light'], ['time', 'By time'], ['auto', 'Phone']], theme)}
-      <p><b>By time</b> turns dark from 6 pm to 7 am, so the screen is never bright at Fajr or Tahajjud. <b>Phone</b> follows your phone's light or dark setting. You can also tap the sun or moon at the top right of any screen.</p></div>
+    <div class="sg"><h3>Appearance</h3>${seg('th', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']], theme)}
+      <p><b>Auto</b> follows your phone. Set your phone's appearance to Automatic and the app turns dark at sunset. You can also tap the sun or moon at the top right of any screen.</p></div>
     <div class="sg"><h3>Text size</h3>${seg('fs', [[0, 'A'], [1, 'A'], [2, 'A']], fs, 'fs')}
       <div class="prev"><div class="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ</div><div>In the name of Allah, the Most Merciful</div></div>
       <p>Normal · Large · Extra large. Changes text everywhere in the app.</p></div>
