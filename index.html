@@ -550,14 +550,14 @@ function zItem(z){
 }
 function buildNav(){
   const t = view === 'tasbeeh';
-  $('#sideSub').textContent = t ? 'Morning, evening and everyday zikr' : 'Hidaya class duas, Hajj and travel';
+  $('#sideSub').textContent = t ? 'Morning, evening, night and everyday zikr' : 'Hidaya class duas, Hajj and travel';
   if (t){
     const g = ids => PRE.filter(z => ids.includes(z.id)).map(zItem).join('');
-    const every = PRE.filter(z => !['morning','evening','salah'].includes(z.id)).map(zItem).join('');
+    const every = PRE.filter(z => !['morning','evening','night','salah'].includes(z.id)).map(zItem).join('');
     const cg = k => custom.filter(z => (z.g || 'mine') === k).map(zItem).join('');
     const mine = cg('mine');
     $('#navlist').innerHTML =
-      '<div class="lbl">Morning & evening</div>' + g(['morning','evening']) + cg('morning') +
+      '<div class="lbl">Morning, evening & night</div>' + g(['morning','evening','night']) + cg('morning') +
       '<hr><div class="lbl">After salah</div>' + g(['salah']) + cg('salah') +
       '<hr><div class="lbl">Everyday zikr</div>' + every + cg('every') +
       (mine ? '<hr><div class="lbl">Your zikr</div>' + mine : '');
