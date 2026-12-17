@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<script>try { const t = JSON.parse(localStorage.getItem('duas.theme') || '"dark"'); if (t !== 'auto') document.documentElement.dataset.theme = t; } catch(e){ document.documentElement.dataset.theme = 'dark'; }</script>
+<script>try { const t = JSON.parse(localStorage.getItem('duas.theme') || '"dark"'); if (t === 'time'){ const h = new Date().getHours(); document.documentElement.dataset.theme = h >= 18 || h < 7 ? 'dark' : 'light'; } else if (t !== 'auto') document.documentElement.dataset.theme = t; } catch(e){ document.documentElement.dataset.theme = 'dark'; }</script>
 <title>Duas and zikr</title>
 <meta name="claude:search" content="A phone-friendly dua and zikr app with a home screen, step-by-step Hajj, Umrah, Istikhara and Hajat guides, a Tawaf and Sa'i counter, and dua flashcards. Pick a category from the side menu and tap through Quranic and Sunnah duas one card at a time, each showing the Arabic in Indo-Pak script with English and Urdu translations and a button to hear the recitation. Includes Hajj and travel duas and a tasbeeh counter with morning and evening zikr, targets and daily totals. Deep green and gold, like a Quizlet deck for duas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,10 +94,11 @@ body.ip .card .bd .ar{font-size:calc(clamp(26px,7.4vw,36px)*var(--k));line-heigh
 .card .reveal{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:8px;padding:12px 22px;border-radius:24px;border:1.5px dashed var(--gold);background:var(--card);color:var(--gd);font-weight:600;font-size:calc(16px*var(--k));min-height:48px;white-space:nowrap}
 .card .reveal svg,#memBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card .bd.masked>:not(.reveal):not(.playing){filter:blur(14px);opacity:.35;pointer-events:none;user-select:none;-webkit-user-select:none}
-.lrow{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 auto 6px}
+.lrow{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 14px;margin:0 auto 6px}
 .lrow #lang{margin:0}
-#memBtn{width:46px;height:40px;border-radius:12px;background:var(--w14);display:grid;place-items:center;flex:none}
-#memBtn[aria-pressed=true]{background:var(--gold);color:#1b1405}
+#memBtn{height:40px;border-radius:12px;padding:0 14px 0 11px;display:flex;align-items:center;gap:7px;flex:none;border:1.5px solid var(--line);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+#memBtn svg{width:19px!important;height:19px!important}
+#memBtn[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1b1405}
 .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px;font-size:calc(16px*var(--k));opacity:.8;line-height:1.6}
 .card .bd>:last-child{margin-bottom:auto}
 .card.out-l{transform:translateX(-110%) rotate(-4deg);opacity:0}
@@ -402,6 +403,14 @@ body.ip .gd .ar,body.ip .gs .ar{font-size:calc(26px*var(--k))}
 .shx{display:block;width:100%;margin-top:8px;min-height:44px;border-radius:12px;font-size:15px;opacity:.75;color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);z-index:80;background:#1d2a24;color:#f5efe0;padding:10px 18px;border-radius:22px;font-size:14px;box-shadow:0 8px 20px #0006}
 #toast[hidden]{display:none}
+/* ---------- softer light mode ---------- */
+:root{--bg:light-dark(#ebe4d3,#0a1f18);--bar:light-dark(#ebe4d3,#0a1f18);--card:light-dark(#f7f2e6,#15291f);--ink:light-dark(#2b2a24,#eef0e8);--on:light-dark(#2b2a24,#f5efe0);--mute:light-dark(#5f645b,#9eaea3);--gd:light-dark(#7a5a14,#e2c272);--gt:light-dark(#7a5a14,#c9a14a);--line:light-dark(#dccfb2,#2a4336);--shc:light-dark(#5a40101f,#00000044);--shs:light-dark(#5a401012,transparent)}
+.tile{background:light-dark(#f7f2e6,rgb(255 255 255/.07));border-color:light-dark(#5a401014,rgb(255 255 255/.11));box-shadow:0 1px 3px var(--shs)}
+.tile:active{background:light-dark(#efe7d5,rgb(255 255 255/.13))}
+.card{box-shadow:0 14px 34px light-dark(#5a401026,#00000055)}
+.sg{background:light-dark(#f7f2e6,rgb(255 255 255/.05));box-shadow:0 1px 3px var(--shs)}
+.hcard{background:light-dark(#f7f2e6,#1d3229);box-shadow:0 8px 22px var(--shc);border-color:light-dark(#5a401014,rgb(255 255 255/.05))}
+
 .gd .gnote{margin:10px 0 4px;padding:9px 11px;border-radius:10px;background:light-dark(#fbf1d9,#2b2a1c);border-left:3px solid var(--gold);font-size:calc(13.5px*var(--k));line-height:1.5;color:var(--ink)}
 #shdlg .shb button.done{background:#1d6b4a;color:#f5efe0;transition:background .2s}
 #shdlg #toast{white-space:nowrap;bottom:auto;top:calc(env(safe-area-inset-top) + 24px)}
@@ -1111,33 +1120,47 @@ $('#zform').addEventListener('submit', e => {
 
 /* ---------- memorize mode (eye button) ---------- */
 const EYE = '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
+const MEMI = '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M7 9.5h10M7 13h10M7 16.5h6" stroke-dasharray="2 2.2"/>';
+const MEMON = '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><path d="M8 12.2l2.8 2.8 5.2-5.6"/>';
 const EYEOFF = '<path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/>';
 function setMem(on){
   mem = on; LS.set('mem', on); shown = null;
-  const b = $('#memBtn'); b.setAttribute('aria-pressed', on); b.querySelector('svg').innerHTML = on ? EYEOFF : EYE;
-  b.setAttribute('aria-label', on ? 'Memorize mode on: show duas' : 'Memorize mode: hide the dua');
+  const b = $('#memBtn'); b.setAttribute('aria-pressed', on);
+  b.innerHTML = `<svg viewBox="0 0 24 24">${on ? MEMON : MEMI}</svg><span>Memorize</span>`;
+  b.setAttribute('aria-label', on ? 'Memorize mode is on. Tap to show the duas again' : 'Memorize mode: hide the duas so you can test yourself');
   document.querySelectorAll('[data-mem]').forEach(x => x.setAttribute('aria-pressed', (x.dataset.mem === '1') === on));
   if (isDeck()) refreshCard();
 }
-$('#memBtn').onclick = () => setMem(!mem);
+$('#memBtn').onclick = () => {
+  setMem(!mem);
+  if (mem && !LS.get('memHint', 0)){ LS.set('memHint', 1); toast('Text is hidden. Tap Show dua to check yourself.'); }
+};
 setMem(mem);
+document.querySelectorAll('#lang [data-l]').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === lang));
 
 /* ---------- light / dark theme ---------- */
 const SUN = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
 const MOON = '<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>';
 let theme = LS.get('theme', 'dark');
-const isDark = () => theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+const nightNow = () => { const h = new Date().getHours(); return h >= 18 || h < 7; };
+const isDark = () => theme === 'dark' || (theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches) || (theme === 'time' && nightNow());
 function setTheme(t){
   theme = t; LS.set('theme', t);
-  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-  const dk = isDark(), b = $('#themeBtn');
+  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t === 'time' ? (nightNow() ? 'dark' : 'light') : t;
+  const dk = isDark(), b = $('#themeBtn'), root = document.documentElement;
+  /* Safari can keep old light-dark() colours in CSS variables until reload: set the scheme inline and re-apply the styles */
+  root.style.colorScheme = t === 'auto' ? '' : (dk ? 'dark' : 'light');
+  if (setTheme.last !== undefined && setTheme.last !== dk) document.querySelectorAll('style').forEach(st => { st.textContent = st.textContent; });
+  setTheme.last = dk;
   b.querySelector('svg').innerHTML = dk ? SUN : MOON; b.setAttribute('aria-label', dk ? 'Switch to light mode' : 'Switch to dark mode');
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dk ? '#0a1f18' : '#f4efe2');
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', dk ? '#0a1f18' : '#ebe4d3');
   document.querySelectorAll('[data-th]').forEach(x => x.setAttribute('aria-pressed', x.dataset.th === t));
 }
 $('#themeBtn').onclick = () => setTheme(isDark() ? 'light' : 'dark');
 try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (theme === 'auto') setTheme('auto'); }); } catch(e){}
 setTheme(theme);
+setInterval(() => { if (theme === 'time') setTheme('time'); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && theme === 'time') setTheme('time'); });
 
 /* ---------- home ---------- */
 const IC = {
@@ -1213,8 +1236,8 @@ function drawSet(){
   const seg = (attr, opts, curV, cls) => `<div class="seg ${cls || ''}" role="group">${opts.map(([v, l, x]) => `<button data-${attr}="${v}" aria-pressed="${String(v) === String(curV)}" ${x || ''}>${l}</button>`).join('')}</div>`;
   const lb = LS.get('lastBackup', null);
   $('#set').innerHTML = `
-    <div class="sg"><h3>Appearance</h3>${seg('th', [['dark', 'Dark'], ['light', 'Light'], ['auto', 'Auto']], theme)}
-      <p>Auto follows your phone's light or dark setting. You can also tap the sun or moon at the top right of any screen.</p></div>
+    <div class="sg"><h3>Appearance</h3>${seg('th', [['dark', 'Dark'], ['light', 'Light'], ['time', 'By time'], ['auto', 'Phone']], theme)}
+      <p><b>By time</b> turns dark from 6 pm to 7 am, so the screen is never bright at Fajr or Tahajjud. <b>Phone</b> follows your phone's light or dark setting. You can also tap the sun or moon at the top right of any screen.</p></div>
     <div class="sg"><h3>Text size</h3>${seg('fs', [[0, 'A'], [1, 'A'], [2, 'A']], fs, 'fs')}
       <div class="prev"><div class="ar">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ</div><div>In the name of Allah, the Most Merciful</div></div>
       <p>Normal · Large · Extra large. Changes text everywhere in the app.</p></div>
