@@ -15,14 +15,14 @@ A phone-friendly dua flashcard app with a tasbeeh counter, built for daily use a
 - **Night zikr.** The Sunnah bedtime routine (Al-Mulk, Ayat al-Kursi, end of Al-Baqarah, the three Quls, bedtime tasbih and the sleeping duas, each with its hadith reference), plus an optional, clearly labelled darood from Dala'il al-Khayrat.
 - **Skip a step / edit steps.** In multi-step zikr sets, skip the current step or turn steps off permanently (e.g. optional ones); saved on the phone and included in Backup.
 - **Tawaf and Saʿi counter.** A large one-hand tap counter for 7 rounds or laps, with the duas for each.
-- **My Dua List.** Your own duas and the names of people to pray for, ticked off any day (especially on the Day of Arafah).
+- **My Dua List.** Your own duas and the names of people to pray for, ticked off any day (especially on the Day of Arafah). Added duas show their full Arabic, screenshot and translation, and fold away once ticked.
 - **Add your own duas.** Save a dua from a screenshot (chosen from Photos or pasted from the clipboard) or pasted Arabic text, with optional translations and source, to My Dua List or to any category, including new categories you create. Screenshots stay on the phone (IndexedDB) and are included in Backup.
 - **Share a dua.** Send any dua as an image or as text to WhatsApp or any other app, or copy the text.
 - **Favourites, memorize mode and text size.** Star any dua; the Memorize button hides the Arabic and translation so you can recite from memory; Listen can repeat 1–10 times; text comes in Normal, Large or Extra large.
 - **Light and dark mode.** Dark, a soft low-glare Light, or Auto (the default, which follows the phone and turns dark at sunset when the phone's appearance is set to Automatic), with a quick sun/moon toggle on every screen.
 - **Home Screen guide.** On a first visit from a phone browser, a step-by-step guide (iPhone and Android) shows how to add the app to the Home Screen. It can be reopened from Settings.
 - **Backup.** Save everything to a file and restore it on a new phone.
-- **Tasbeeh counter.** Morning and evening zikr, after-salah 33·33·34, everyday zikr and custom zikr, with targets, a completion screen, daily ✓ marks, a streak and 7-day totals. Every zikr has a Listen button: Ayat al-Kursi, Al-Ikhlas, Al-Falaq and An-Nas play the chosen reciter, and the rest use the phone's Arabic voice.
+- **Tasbeeh counter.** Morning and evening zikr, after-salah 33·33·34, everyday zikr and custom zikr (with optional Arabic text, editable and deletable), with targets, a completion screen, daily ✓ marks, a streak and 7-day totals. Every zikr has a Listen button: Ayat al-Kursi, Al-Ikhlas, Al-Falaq and An-Nas play the chosen reciter, and the rest use the phone's Arabic voice.
 - **Private and offline.** No account, no tracking, no server. Settings and counts are stored only on your phone (browser storage).
 
 ## Content sources and credits
