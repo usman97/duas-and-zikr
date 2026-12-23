@@ -575,6 +575,64 @@ dialog input,dialog select{width:100%;font:16px Figtree,sans-serif;padding:10px 
 dialog .row{justify-content:flex-end;margin:16px 0 0}
 dialog .row button{background:light-dark(#efe7d4,#22382d)}
 dialog .row .pri{background:#0f3d2e;color:#f5efe0}
+
+/* ---------- Apple-style polish: type optics, contrast, press feedback, tap areas, dialogs ---------- */
+body{font-optical-sizing:auto;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+/* size-specific tracking: tighter as type grows, a touch looser when small */
+#ttl b{letter-spacing:-.012em;text-wrap:balance}
+.hcard .hi,.card h2,#fin h2{letter-spacing:-.016em;text-wrap:balance}
+.step h3,.tile b,.drow .dtx b,.gd .gt{letter-spacing:-.006em}
+.tn,#tap .in b,#tap .in strong{letter-spacing:-.03em}
+.hcard .tl,.phase{letter-spacing:.05em}
+#tabs button,.card .chip,.dtag{letter-spacing:.01em}
+.gintro,.sg p,.aempty,.empty{text-wrap:pretty}
+/* secondary text: use the muted ink, not opacity (opacity washes out on cream) */
+#ttl small,.tile .ur,#hint,#seqt,.empty,button small.ur,.atabs button span{opacity:1;color:var(--mute)}
+#tabs button{opacity:1;color:var(--mute)}
+#tabs button[aria-current=true]{color:var(--gt)}
+#pg .addb small{opacity:1;color:var(--gt)}
+.card .chip,.card .say,.drow .dno,.drow .dtag{color:light-dark(#6b4e0f,#e2c272)}
+.card .chip,.card .say{background:light-dark(#efe1bd,#3d3522)}
+.atabs button[aria-selected=true] span{color:inherit;opacity:1;font-weight:500}
+#zname div:last-child{opacity:1;color:var(--mute)}
+.tpick small,.tpick button small{opacity:1!important;color:var(--mute)}
+.sg p,.sg label small,.sg h3 small,label .muted,.sg .tip,#pg .hint,#pg p.tip{opacity:1;color:var(--mute)}
+.tpick small,.tpick button small{font-size:12.5px;color:light-dark(#4a4e46,#a9b7ad)!important}
+#skipBtn{color:light-dark(#6b4e0f,var(--gt))}
+:root{--mute:light-dark(#565b52,#9eaea3)}
+.tpick summary{min-height:44px}
+/* press feedback on touch-down */
+button{-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.2,.9,.25,1),background-color .18s ease,color .18s ease,opacity .18s ease}
+button:active:not(:disabled){transform:scale(.96)}
+.tile:active:not(:disabled),.drow:active:not(:disabled),#side nav button:active:not(:disabled),.alist li button.att:active:not(:disabled),#tabs button:active:not(:disabled){transform:scale(.985)}
+#tap:active:not(:disabled),#stage button:active:not(:disabled),.card:active,.atabs button:active:not(:disabled),#lang button:active:not(:disabled),.seg button:active:not(:disabled){transform:none}
+#tap:active .in{transform:scale(.975)}
+#tbig:active:not(:disabled){transform:scale(.985)}
+#tap .in{transition:transform .16s cubic-bezier(.2,.9,.25,1)}
+.drow:active{background:light-dark(#00000008,rgb(255 255 255/.04))}
+/* 44pt tap areas for compact controls, without changing how they look */
+#lang button,#memBtn,.card .shr2,.card .rep,.card .say,#skipBtn,#editSteps,#zsay,#presets button,.hcard .st button,.gic,.alist .led,.alist .del{position:relative}
+#lang button::after,#memBtn::after,.card .shr2::after,.card .rep::after,.card .say::after,#skipBtn::after,#editSteps::after,#zsay::after,#presets button::after,.hcard .st button::after,.gic::after,.alist .led::after,.alist .del::after{content:"";position:absolute;inset:-5px -3px}
+#lang button{min-height:38px}
+/* keyboard focus everywhere, not only on buttons */
+a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[role=tab]:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* dialogs: dimmed, softly blurred backdrop and a short spring-like entrance */
+dialog::backdrop{background:rgb(0 0 0/.42);-webkit-backdrop-filter:blur(8px) saturate(120%);backdrop-filter:blur(8px) saturate(120%)}
+dialog[open]{animation:dlgIn .3s cubic-bezier(.2,.9,.25,1)}
+@keyframes dlgIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+dialog .row .pri{background:var(--gold);color:#1b1405}
+#pg .fe{display:flex;align-items:flex-start;gap:7px;margin:8px 2px 2px;color:light-dark(#9c2418,#ff9d8e);font-size:calc(14px*var(--k));font-weight:600;line-height:1.4}
+#pg .fe svg{flex:none;width:18px;height:18px;margin-top:1px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+#pg input.bad,#pg textarea.bad,#pg select.bad{border-color:light-dark(#9c2418,#ff8a7a)!important;box-shadow:0 0 0 3px light-dark(#9c241826,#ff8a7a33)}
+#pg .sg.bad{box-shadow:inset 0 0 0 1.5px light-dark(#9c2418,#ff8a7a)}
+#pg [aria-invalid=true]:focus,#pg [aria-invalid=true]:focus-visible{outline:2px solid light-dark(#9c2418,#ff8a7a);outline-offset:1px;border-color:light-dark(#9c2418,#ff8a7a)!important}
+@media (prefers-contrast:more){
+  :root{--line:light-dark(#7d6c48,#6f8f7e);--mute:light-dark(#3f443c,#c3cfc7)}
+  .tile,.dlist,.sg,.gd,.card,.hcard,.atabs,#lang{border:1px solid var(--line)!important}
+  #tabs button{color:var(--ink)}
+}
+@media (prefers-reduced-transparency:reduce){dialog::backdrop{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgb(0 0 0/.6)}}
+@media (prefers-reduced-motion:reduce){button:active:not(:disabled),#tap:active .in{transform:none!important}}
 </style>
 <div id="scrim"></div>
 <aside id="side" aria-label="Categories">
@@ -1685,7 +1743,6 @@ function drawAdd(){
         <label>Category<select id="fCat">${ucs.length ? `<optgroup label="My categories">${ucs.map(opt).join('')}</optgroup>` : ''}<optgroup label="App categories">${cats.filter(c => !c.user).map(opt).join('')}</optgroup><option value="__new">＋ New category…</option></select></label>
         <div id="fNew" hidden><label>New category name<input id="fNc" maxlength="40" placeholder="e.g. Family"></label><label>Urdu name <small>(optional)</small><input id="fNcU" dir="rtl" maxlength="40"></label></div>
       </div></div>
-    <p class="ferr" id="fErr"></p>
     <button class="hbtn pri" data-a="save">${editId ? 'Save changes' : 'Save dua'}</button>
     ${editId ? '<button class="hbtn del2" data-a="delete">Delete this dua</button>' : ''}`;
   drawImg();
@@ -1697,17 +1754,32 @@ function drawImg(){
        <div id="pzone" ${af.mode === 'paste' ? '' : 'hidden'}><textarea id="pbox" placeholder="Long-press here and tap Paste"></textarea></div>`;
   hydrate($('#fImg'));
 }
+/* inline form errors: shown under the field that caused them, field outlined, page scrolled to it */
+function clearFE(){ document.querySelectorAll('#pg .fe').forEach(e => e.remove()); document.querySelectorAll('#pg .bad').forEach(e => { e.classList.remove('bad'); e.removeAttribute('aria-invalid'); e.removeAttribute('aria-describedby'); }); }
+function fieldErr(where, msg, focus){
+  clearFE();
+  const anchor = typeof where === 'string' ? $(where) : where; if (!anchor) return;
+  const id = 'fe' + Date.now(), p = document.createElement('p');
+  p.className = 'fe'; p.id = id; p.setAttribute('role', 'alert');
+  p.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.5"/></svg><span>${esc(msg)}</span>`;
+  const field = anchor.matches('input,textarea,select') ? anchor : null;
+  (field ? (field.closest('label') || field) : anchor).after(p);
+  const box = field || anchor.closest('.sg') || anchor;
+  box.classList.add('bad');
+  if (field){ field.setAttribute('aria-invalid', 'true'); field.setAttribute('aria-describedby', id); }
+  (field || anchor.closest('.sg') || p).scrollIntoView({block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+  if (focus && field) setTimeout(() => field.focus({preventScroll: true}), 350);
+}
 async function saveAdd(){
   const v = id => ($('#' + id).value || '').trim();
   const title = v('fT'), ar = v('fAr'), hasImg = !!(af.newImg || af.img);
-  const err = m => { $('#fErr').textContent = m; $('#fErr').scrollIntoView({block: 'center'}); };
-  if (!hasImg && !ar) return err('Add a screenshot or paste the Arabic text.');
-  if (!title) return err('Give the dua a title.');
+  if (!hasImg && !ar){ fieldErr('#fImg', 'Add a screenshot, or paste the Arabic text in the next box.'); $('#fAr').closest('.sg').classList.add('bad'); return; }
+  if (!title) return fieldErr('#fT', 'Give the dua a title, so you can find it in your list.', true);
   let cat = null;
   if (af.dest === 'deck'){
     cat = $('#fCat').value;
     if (cat === '__new'){
-      const n = v('fNc'); if (!n) return err('Type a name for the new category.');
+      const n = v('fNc'); if (!n) return fieldErr('#fNc', 'Type a name for the new category.', true);
       const same = cats.find(c => c.en.toLowerCase() === n.toLowerCase());
       if (same) cat = same.id;
       else { cat = 'uc' + Date.now(); const uc = LS.get('ucats', []); uc.push({id: cat, en: n, ur: v('fNcU')}); LS.set('ucats', uc); }
@@ -1741,13 +1813,13 @@ function addClick(b){
 $('#pg').addEventListener('change', e => { if (e.target.id === 'fCat') $('#fNew').hidden = e.target.value !== '__new'; });
 $('#ufile').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { af.newImg = await shrink(f); drawImg(); $('#fErr').textContent = ''; } catch(err){ $('#fErr').textContent = 'That picture could not be opened. Try a PNG or JPEG screenshot.'; }
+  try { af.newImg = await shrink(f); drawImg(); clearFE(); } catch(err){ fieldErr('#fImg', 'That picture could not be opened. Try a PNG or JPEG screenshot.'); }
 };
 
 /* paste a screenshot from the clipboard (copied in Photos, WhatsApp, a browser…) */
 async function useBlob(blob){
-  try { af.newImg = await shrink(blob); drawImg(); $('#fErr').textContent = ''; }
-  catch(e){ $('#fErr').textContent = 'That picture could not be opened.'; }
+  try { af.newImg = await shrink(blob); drawImg(); clearFE(); }
+  catch(e){ fieldErr('#fImg', 'That picture could not be opened. Try copying the screenshot again.'); }
 }
 async function pasteShot(){
   af.mode = 'paste'; drawImg();
@@ -1757,19 +1829,26 @@ async function pasteShot(){
         const type = item.types.find(t => t.startsWith('image/'));
         if (type){ await useBlob(await item.getType(type)); return; }
       }
-      $('#fErr').textContent = 'No picture on the clipboard. Copy a screenshot first, then tap Paste screenshot.'; return;
+      fieldErr('#fImg', 'No picture on the clipboard. Copy a screenshot first, then tap Paste screenshot.'); return;
     } catch(e){ /* permission refused or not supported: fall back to the paste box */ }
   }
   $('#pbox').focus();
-  $('#fErr').textContent = '';
+  clearFE();
 }
 /* a picture pasted anywhere on the add form (the paste box or a text field) becomes the screenshot */
 $('#pg').addEventListener('paste', e => {
   if (!(view === 'add' || view.startsWith('edit-'))) return;
   const f = [...(e.clipboardData ? e.clipboardData.items : [])].find(i => i.kind === 'file' && i.type.startsWith('image/'));
   if (f){ e.preventDefault(); useBlob(f.getAsFile()); }
-  else if (e.target.id === 'pbox'){ e.preventDefault(); $('#fErr').textContent = 'That was text, not a picture. Copy the screenshot itself, then paste it here.'; }
+  else if (e.target.id === 'pbox'){ e.preventDefault(); fieldErr('#fImg', 'That was text, not a picture. Copy the screenshot itself, then paste it here.'); }
 });
+
+/* close any open dialog when the screen changes, so a form never blocks the next page */
+window.addEventListener('hashchange', () => document.querySelectorAll('dialog[open]').forEach(d => d.close()));
+/* lets iOS Safari show :active press states on touch */
+document.addEventListener('touchstart', () => {}, {passive: true});
+
+$('#pg').addEventListener('input', e => { if ((view === 'add' || view.startsWith('edit-')) && e.target.closest('.bad, .sg.bad')) clearFE(); });
 
 /* ---------- first-visit guide: add the website to the Home Screen ---------- */
 const UA = navigator.userAgent;
